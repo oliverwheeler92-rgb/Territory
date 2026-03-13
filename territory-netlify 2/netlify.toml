@@ -1,0 +1,13 @@
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[scheduled-functions]]
+  name = "notetaker-sync"
+  cron = "0 23 * * *"
+
+[dev]
+  port = 8888

@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Territory — Oliver Wheeler</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F3EE;
+  --surface: #FFFFFF;
+  --surface2: #EDEAE3;
+  --surface3: #E4E0D8;
+  --border: #DDD9D0;
+  --border2: #C8C3B8;
+  --text: #1C1A17;
+  --text2: #5A5650;
+  --text3: #9A9590;
+  --accent: #1D4ED8;
+  --accent-bg: #EEF3FF;
+  --green: #166534;
+  --green-bg: #DCFCE7;
+  --amber: #92400E;
+  --amber-bg: #FEF3C7;
+  --coral: #9F1239;
+  --coral-bg: #FFE4E6;
+  --purple: #5B21B6;
+  --purple-bg: #EDE9FE;
+  --teal: #0F766E;
+  --teal-bg: #CCFBF1;
+  --mono: 'Geist Mono', monospace;
+  --sans: 'Geist', sans-serif;
+  --sidebar-w: 220px;
+  --topbar-h: 52px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 50;
+}
+.topbar-logo {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-logo-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.topbar-date {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: .03em;
+}
+.topbar-export {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+}
+.topbar-export:hover { background: var(--surface2); }
+
+/* ── LAYOUT ── */
+.app-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 12px 0 20px;
+}
+.nav-section-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text3);
+  padding: 12px 16px 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 16px;
+  cursor: pointer;
+  border-radius: 0;
+  color: var(--text2);
+  font-size: 13px;
+  transition: all .12s;
+  border-left: 2px solid transparent;
+  user-select: none;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent-bg); color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+.nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  background: var(--surface2);
+  color: var(--text3);
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+.nav-item.active .nav-badge { background: var(--accent-bg); color: var(--accent); }
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.view { display: none; padding: 32px 36px 60px; min-height: 100%; }
+.view.active { display: block; }
+
+.view-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 16px;
+}
+.view-title {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.view-subtitle {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 3px;
+  font-family: var(--mono);
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: var(--sans);
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text);
+  transition: all .12s;
+  font-weight: 400;
+}
+.btn:hover { background: var(--surface2); }
+.btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+.btn-primary:hover { background: #1a44c2; border-color: #1a44c2; }
+.btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-ghost:hover { background: var(--surface2); }
+
+/* ── TAGS / BADGES ── */
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.tag-blue { background: var(--accent-bg); color: var(--accent); }
+.tag-green { background: var(--green-bg); color: var(--green); }
+.tag-amber { background: var(--amber-bg); color: var(--amber); }
+.tag-coral { background: var(--coral-bg); color: var(--coral); }
+.tag-purple { background: var(--purple-bg); color: var(--purple); }
+.tag-teal { background: var(--teal-bg); color: var(--teal); }
+.tag-gray { background: var(--surface2); color: var(--text2); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.card + .card { margin-top: 10px; }
+
+/* ── TODAY VIEW ── */
+.today-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+  align-items: start;
+}
+.today-date-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: .04em;
+  margin-bottom: 20px;
+}
+.block-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.task-row:last-child { border-bottom: none; }
+.task-cb {
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  border: 1px solid var(--border2);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  transition: all .12s;
+}
+.task-cb.done { background: var(--green); border-color: var(--green); }
+.task-cb.done::after {
+  content: '';
+  display: block;
+  width: 8px; height: 5px;
+  border-left: 1.5px solid white;
+  border-bottom: 1.5px solid white;
+  transform: rotate(-45deg) translateY(-1px);
+}
+.task-text { flex: 1; line-height: 1.5; }
+.task-text.done { text-decoration: line-through; color: var(--text3); }
+.task-acct {
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 1px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  color: var(--text3);
+  white-space: nowrap;
+  cursor: pointer;
+  margin-top: 2px;
+}
+.task-acct:hover { border-color: var(--accent); color: var(--accent); }
+
+.note-area {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  resize: vertical;
+  min-height: 120px;
+  outline: none;
+  line-height: 1.7;
+  margin-top: 8px;
+}
+.note-area:focus { border-color: var(--accent); background: var(--surface); }
+.note-area::placeholder { color: var(--text3); }
+
+/* ── ACCOUNTS VIEW ── */
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-pill {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .12s;
+  text-transform: uppercase;
+}
+.filter-pill:hover { border-color: var(--border2); }
+.filter-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.search-input {
+  flex: 1;
+  max-width: 240px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+}
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+
+.accounts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.accounts-table th {
+  text-align: left;
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text3);
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.accounts-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.accounts-table tr:last-child td { border-bottom: none; }
+.accounts-table tbody tr { cursor: pointer; transition: background .1s; }
+.accounts-table tbody tr:hover td { background: var(--surface2); }
+.acct-name { font-weight: 500; }
+.acct-contact { font-size: 11px; color: var(--text3); margin-top: 1px; font-family: var(--mono); }
+.renewal-urgent { color: var(--coral); font-family: var(--mono); font-size: 11px; font-weight: 500; }
+.renewal-soon { color: var(--amber); font-family: var(--mono); font-size: 11px; }
+.renewal-ok { color: var(--text3); font-family: var(--mono); font-size: 11px; }
+
+/* ── ACCOUNT DETAIL PANEL ── */
+.detail-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(28,26,23,.3);
+  z-index: 200;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+.detail-overlay.open { display: flex; }
+.detail-panel {
+  width: 560px;
+  height: 100%;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideIn .2s ease;
+}
+@keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.detail-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.detail-title {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  margin-bottom: 6px;
+}
+.detail-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.detail-tabs {
+  display: flex;
+  gap: 0;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.detail-tab {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 10px 14px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  color: var(--text3);
+  transition: all .12s;
+}
+.detail-tab:hover { color: var(--text); }
+.detail-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.detail-body { flex: 1; overflow-y: auto; padding: 20px 24px; }
+.detail-close {
+  position: absolute;
+  top: 14px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--text3);
+  padding: 4px;
+  line-height: 1;
+}
+.detail-close:hover { color: var(--text); }
+.detail-props {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.detail-prop-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text3);
+  margin-bottom: 3px;
+}
+.detail-prop-val { font-size: 13px; color: var(--text); }
+
+.note-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color .12s;
+}
+.note-card:hover { border-color: var(--accent); }
+.note-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.note-card-title { font-size: 13px; font-weight: 500; }
+.note-card-date { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+.note-card-body { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.note-card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+
+/* AI summary box */
+.ai-box {
+  background: var(--accent-bg);
+  border: 1px solid #C7D9FC;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.ai-box-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.ai-pulse {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+.ai-box-text { font-size: 12px; color: var(--accent); line-height: 1.6; }
+.ai-loading { color: var(--text3); font-style: italic; font-size: 12px; }
+
+/* ── MEETINGS VIEW ── */
+.meetings-list { display: flex; flex-direction: column; gap: 10px; }
+.meeting-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: border-color .12s;
+}
+.meeting-card:hover { border-color: var(--border2); }
+.meeting-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.meeting-card-title { font-size: 14px; font-weight: 500; }
+.meeting-card-date { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+.meeting-card-meta { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+.meeting-card-preview { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+/* ── MODAL (new meeting note / task) ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(28,26,23,.4);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: 16px;
+  width: 620px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px 32px;
+  position: relative;
+  animation: modalIn .18s ease;
+}
+@keyframes modalIn { from { transform: scale(.97) translateY(8px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+.modal-title { font-size: 18px; font-weight: 500; margin-bottom: 20px; }
+.modal-close {
+  position: absolute;
+  top: 16px; right: 20px;
+  background: none; border: none;
+  font-size: 22px; cursor: pointer;
+  color: var(--text3); padding: 4px;
+  line-height: 1;
+}
+.modal-close:hover { color: var(--text); }
+.field { margin-bottom: 16px; }
+.field-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--text3);
+  margin-bottom: 6px;
+  display: block;
+}
+.field-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  transition: border-color .12s;
+}
+.field-input:focus { border-color: var(--accent); }
+.field-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  resize: vertical;
+  min-height: 180px;
+  line-height: 1.7;
+  transition: border-color .12s;
+}
+.field-textarea:focus { border-color: var(--accent); }
+.field-select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+}
+.field-select:focus { border-color: var(--accent); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tag-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-option {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .12s;
+  user-select: none;
+}
+.tag-option.selected { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+/* AI tag suggestion */
+.ai-suggest-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--accent-bg);
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--accent);
+}
+.ai-suggest-label { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .07em; flex-shrink: 0; }
+.ai-suggest-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.ai-suggest-tag {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: white;
+  border: 1px solid #C7D9FC;
+  cursor: pointer;
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--accent);
+}
+.ai-suggest-tag:hover { background: var(--accent); color: white; }
+
+/* ── PIPELINE VIEW ── */
+.pipeline-cols {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 20px;
+}
+.pipeline-col {
+  min-width: 220px;
+  flex-shrink: 0;
+}
+.pipeline-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+.pipeline-col-name {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--text2);
+  font-weight: 500;
+}
+.pipeline-col-count {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  background: var(--surface2);
+  padding: 1px 7px;
+  border-radius: 99px;
+}
+.pipeline-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color .12s;
+}
+.pipeline-card:hover { border-color: var(--border2); }
+.pipeline-card-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.pipeline-card-acct { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-bottom: 8px; }
+.pipeline-card-arr { font-size: 12px; color: var(--green); font-family: var(--mono); font-weight: 500; }
+.pipeline-card-date { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+.pipeline-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+
+/* ── ENABLEMENT VIEW ── */
+.enablement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.enablement-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: border-color .12s;
+}
+.enablement-card:hover { border-color: var(--border2); }
+.enablement-card-title { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.enablement-card-body { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 10px; }
+.enablement-card-footer { display: flex; gap: 5px; flex-wrap: wrap; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text3);
+}
+.empty-state-icon { font-size: 36px; margin-bottom: 12px; }
+.empty-state-text { font-size: 13px; }
+
+/* ── NOTETAKER SYNC ─────────────────────────────────────────────────────── */
+.nt-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  transition: border-color .15s;
+}
+.nt-card.imported { border-color: var(--green); opacity: .6; }
+.nt-card-header {
+  padding: 16px 20px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border);
+}
+.nt-card-check {
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border2);
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all .12s;
+}
+.nt-card-check.checked { background: var(--accent); border-color: var(--accent); }
+.nt-card-check.checked::after {
+  content: '';
+  display: block;
+  width: 10px; height: 6px;
+  border-left: 2px solid white;
+  border-bottom: 2px solid white;
+  transform: rotate(-45deg) translateY(-1px);
+}
+.nt-card-info { flex: 1; min-width: 0; }
+.nt-card-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.nt-card-meta {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  display: flex; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.nt-card-participants {
+  font-size: 11px;
+  color: var(--text2);
+  display: flex; gap: 5px; flex-wrap: wrap;
+}
+.nt-participant {
+  background: var(--surface2);
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-family: var(--mono);
+}
+.nt-card-body { padding: 16px 20px; }
+.nt-section-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text3);
+  margin-bottom: 8px;
+  margin-top: 14px;
+}
+.nt-section-label:first-child { margin-top: 0; }
+.nt-summary-text {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.nt-action-item {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  align-items: flex-start;
+}
+.nt-action-item:last-child { border-bottom: none; }
+.nt-action-owner {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  color: var(--text3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.nt-action-owner.mine {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.nt-card-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.nt-match-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+.nt-match-label { font-family: var(--mono); font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; }
+.nt-acct-select {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  cursor: pointer;
+}
+.nt-acct-select:focus { border-color: var(--accent); }
+.nt-ai-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text3);
+  font-style: italic;
+}
+.nt-spinner {
+  width: 14px; height: 14px;
+  border: 1.5px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.nt-imported-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--green);
+}
+.nt-empty {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--text3);
+}
+.nt-empty-icon { font-size: 40px; margin-bottom: 12px; }
+.nt-empty-text { font-size: 14px; margin-bottom: 6px; color: var(--text2); }
+.nt-empty-sub { font-size: 12px; }
+.nt-status-bar {
+  background: var(--accent-bg);
+  border: 1px solid #C7D9FC;
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+
+/* ── END NOTETAKER ──────────────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 12px;
+  font-family: var(--mono);
+  padding: 10px 18px;
+  border-radius: 8px;
+  z-index: 500;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all .2s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Next steps box */
+.next-steps-box {
+  background: var(--teal-bg);
+  border: 1px solid #99F6E4;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 14px;
+}
+.next-steps-box .ai-box-header { color: var(--teal); }
+.next-steps-box .ai-pulse { background: var(--teal); }
+.next-steps-item { font-size: 12px; color: var(--teal); line-height: 1.8; display: flex; gap: 8px; align-items: flex-start; }
+.next-steps-item::before { content: '→'; flex-shrink: 0; }
+
+/* ── DIVIDER ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* stat row */
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.stat-label { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); margin-bottom: 6px; }
+.stat-val { font-size: 24px; font-weight: 500; letter-spacing: -.02em; }
+.stat-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* ── TAGS VIEW ── */
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.tag-cloud-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 99px;
+  border: 1px solid var(--border); background: var(--surface);
+  cursor: pointer; font-size: 12px; font-family: var(--mono);
+  color: var(--text2); transition: all .12s;
+}
+.tag-cloud-item:hover, .tag-cloud-item.active {
+  background: var(--text); color: var(--bg); border-color: var(--text);
+}
+.tag-cloud-item .tag-count {
+  font-size: 10px; opacity: .6;
+}
+.tag-results-header {
+  font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--text3); margin-bottom: 12px;
+}
+
+/* ── SCRATCHPAD VIEW ── */
+.scratch-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px 20px; margin-bottom: 10px;
+  position: relative; transition: border-color .12s;
+}
+.scratch-card:hover { border-color: var(--border2); }
+.scratch-card-date {
+  font-family: var(--mono); font-size: 10px; color: var(--text3);
+  margin-bottom: 8px;
+}
+.scratch-card-body {
+  font-size: 13px; color: var(--text); line-height: 1.7;
+  white-space: pre-wrap; outline: none;
+}
+.scratch-card-body[contenteditable]:focus { color: var(--text); }
+.scratch-card-actions {
+  display: flex; gap: 8px; margin-top: 10px; opacity: 0; transition: opacity .12s;
+}
+.scratch-card:hover .scratch-card-actions { opacity: 1; }
+.scratch-new {
+  background: var(--accent-bg); border: 1px dashed var(--accent);
+  border-radius: 12px; padding: 14px 20px; margin-bottom: 10px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.scratch-new textarea {
+  flex: 1; background: none; border: none; outline: none;
+  font-family: var(--sans); font-size: 13px; color: var(--text);
+  line-height: 1.7; resize: none; min-height: 60px;
+}
+.scratch-new textarea::placeholder { color: var(--text3); }
+
+/* ── COMPLETED TASKS ── */
+.completed-task {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 5px 0; font-size: 13px; opacity: .5;
+  border-bottom: 1px solid var(--border);
+}
+.completed-task:last-child { border-bottom: none; }
+.completed-task .task-text { text-decoration: line-through; color: var(--text3); }
+
+/* ── SCRATCH PAD on Today ── */
+.note-area:focus { border-color: var(--accent); background: var(--surface); }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-logo-dot"></div>
+    territory
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-date" id="topbar-date"></span>
+    <button class="topbar-export" onclick="exportData()">Export JSON</button>
+  </div>
+</div>
+
+<div class="app-body">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" onclick="showView('today', this)">
+      <span class="nav-icon">☀️</span> Today
+    </div>
+    <div class="nav-item" onclick="showView('accounts', this)">
+      <span class="nav-icon">🏢</span> Accounts
+      <span class="nav-badge" id="badge-accounts">0</span>
+    </div>
+    <div class="nav-item" onclick="showView('meetings', this)">
+      <span class="nav-icon">📝</span> Meeting Notes
+      <span class="nav-badge" id="badge-meetings">0</span>
+    </div>
+    <div class="nav-item" onclick="showView('pipeline', this)">
+      <span class="nav-icon">💰</span> Pipeline
+      <span class="nav-badge" id="badge-pipeline">0</span>
+    </div>
+    <div class="nav-section-label">Resources</div>
+    <div class="nav-item" onclick="showView('enablement', this)">
+      <span class="nav-icon">📚</span> Enablement
+      <span class="nav-badge" id="badge-enablement">0</span>
+    </div>
+    <div class="nav-item" onclick="showView('notetaker', this)">
+      <span class="nav-icon">🎙️</span> Notetaker Sync
+    </div>
+    <div class="nav-item" onclick="showView('tags', this)">
+      <span class="nav-icon">🏷️</span> Tags
+    </div>
+    <div class="nav-item" onclick="showView('scratchpad', this)">
+      <span class="nav-icon">📋</span> Scratch pad
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TODAY -->
+    <div id="view-today" class="view active">
+      <div class="view-header">
+        <div>
+          <div class="view-title" id="today-title">Good morning, Ollie.</div>
+          <div class="view-subtitle" id="today-subtitle"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" onclick="openNewTask()">+ Task</button>
+          <button class="btn btn-sm btn-primary" onclick="openNewMeeting()">+ Meeting note</button>
+        </div>
+      </div>
+
+      <div class="today-grid">
+        <div>
+          <div class="stat-row" id="today-stats"></div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="block-title">Today's priorities</div>
+            <div id="today-tasks-list"></div>
+            <button class="btn btn-ghost btn-sm" style="margin-top:8px;color:var(--text3);" onclick="openNewTask()">+ add task</button>
+            <div id="today-completed-toggle" style="display:none;margin-top:12px;">
+              <button class="btn btn-ghost btn-sm" onclick="toggleCompleted()" id="completed-toggle-btn" style="color:var(--text3);font-size:11px;font-family:var(--mono);">▸ Show completed</button>
+              <div id="today-completed-list" style="display:none;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="block-title" style="display:flex;justify-content:space-between;align-items:center;">
+              Quick capture
+              <button class="btn btn-ghost btn-sm" onclick="showView('scratchpad', document.querySelector('.nav-item:nth-child(10)'))" style="font-size:10px;color:var(--text3);font-family:var(--mono);">view all notes ↗</button>
+            </div>
+            <textarea class="note-area" id="today-notes" placeholder="Jot anything here — thoughts, quick captures, things to process later..." rows="4"></textarea>
+            <button class="btn btn-sm" style="margin-top:8px;" onclick="saveTodayCapture()">Save to scratch pad</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="block-title">Recent meetings</div>
+            <div id="today-recent-meetings"></div>
+          </div>
+          <div class="card">
+            <div class="block-title">Urgent / at-risk</div>
+            <div id="today-urgent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNTS -->
+    <div id="view-accounts" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Accounts</div>
+          <div class="view-subtitle" id="accounts-subtitle">APJ territory</div>
+        </div>
+        <button class="btn btn-primary" onclick="openNewAccount()">+ Account</button>
+      </div>
+      <div class="filter-row">
+        <input type="text" class="search-input" placeholder="Search accounts..." id="acct-search" oninput="renderAccounts()">
+        <div class="filter-pill active" onclick="setAcctFilter('all', this)">All</div>
+        <div class="filter-pill" onclick="setAcctFilter('Active', this)">Active</div>
+        <div class="filter-pill" onclick="setAcctFilter('At-risk', this)">At-risk</div>
+        <div class="filter-pill" onclick="setAcctFilter('Prospect', this)">Prospect</div>
+        <div class="filter-pill" onclick="setAcctFilter('Whitespace', this)">Whitespace</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+        <table class="accounts-table">
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>Contacts</th>
+              <th>Stage</th>
+              <th>Tier</th>
+              <th>Industry</th>
+              <th>ARR</th>
+              <th>Renewal</th>
+              <th>Last meeting</th>
+            </tr>
+          </thead>
+          <tbody id="accounts-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MEETINGS -->
+    <div id="view-meetings" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Meeting Notes</div>
+          <div class="view-subtitle" id="meetings-subtitle">All interactions</div>
+        </div>
+        <button class="btn btn-primary" onclick="openNewMeeting()">+ New note</button>
+      </div>
+      <div class="filter-row">
+        <input type="text" class="search-input" placeholder="Search notes..." id="meeting-search" oninput="renderMeetings()">
+        <div class="filter-pill active" onclick="setMeetingFilter('all', this)">All</div>
+        <div class="filter-pill" onclick="setMeetingFilter('renewal', this)">Renewal</div>
+        <div class="filter-pill" onclick="setMeetingFilter('expansion', this)">Expansion</div>
+        <div class="filter-pill" onclick="setMeetingFilter('at-risk', this)">At-risk</div>
+        <div class="filter-pill" onclick="setMeetingFilter('urgent', this)">Urgent</div>
+        <div class="filter-pill" onclick="setMeetingFilter('discovery', this)">Discovery</div>
+      </div>
+      <div class="meetings-list" id="meetings-list"></div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div id="view-pipeline" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Pipeline</div>
+          <div class="view-subtitle" id="pipeline-subtitle">Q1 · APJ</div>
+        </div>
+        <button class="btn btn-primary" onclick="openNewOpportunity()">+ Opportunity</button>
+      </div>
+      <div class="pipeline-cols" id="pipeline-cols"></div>
+    </div>
+
+    <!-- NOTETAKER SYNC -->
+    <div id="view-notetaker" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Notetaker Sync</div>
+          <div class="view-subtitle" id="nt-subtitle">Last synced: 13 Mar 2026 · 16 meetings</div>
+        </div>
+        <button class="btn btn-primary" onclick="requestNewSync()">↻ Request new sync</button>
+      </div>
+      <div id="nt-status" style="margin-bottom:16px;"></div>
+      <div id="nt-meetings-container"></div>
+    </div>
+
+    <!-- ENABLEMENT -->
+    <div id="view-enablement" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Enablement</div>
+          <div class="view-subtitle">Messages, use cases, resources</div>
+        </div>
+        <button class="btn btn-primary" onclick="openNewEnablement()">+ Add resource</button>
+      </div>
+      <div class="filter-row">
+        <input type="text" class="search-input" placeholder="Search..." id="en-search" oninput="renderEnablement()">
+        <div class="filter-pill active" onclick="setEnFilter('all', this)">All</div>
+        <div class="filter-pill" onclick="setEnFilter('use case', this)">Use case</div>
+        <div class="filter-pill" onclick="setEnFilter('objection handle', this)">Objection</div>
+        <div class="filter-pill" onclick="setEnFilter('ROI proof', this)">ROI</div>
+        <div class="filter-pill" onclick="setEnFilter('competitive', this)">Competitive</div>
+      </div>
+      <div class="enablement-grid" id="enablement-grid"></div>
+    </div>
+
+    <!-- TAGS -->
+    <div id="view-tags" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Tags</div>
+          <div class="view-subtitle">Browse and search across all tagged content</div>
+        </div>
+      </div>
+      <div class="filter-row" style="margin-bottom:24px;">
+        <input type="text" class="search-input" id="tag-search" placeholder="Search tags..." oninput="renderTags()" style="max-width:320px;">
+      </div>
+      <div id="tags-cloud" style="margin-bottom:28px;"></div>
+      <div id="tags-results"></div>
+    </div>
+
+    <!-- SCRATCHPAD -->
+    <div id="view-scratchpad" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Scratch pad</div>
+          <div class="view-subtitle">Quick notes, thoughts, things to process later</div>
+        </div>
+        <button class="btn btn-primary" onclick="addScratchNote()">+ New note</button>
+      </div>
+      <div id="scratch-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ACCOUNT DETAIL PANEL -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="detail-panel" id="detail-panel">
+    <button class="detail-close" onclick="closeDetailPanel()">×</button>
+    <div class="detail-header">
+      <div class="detail-title" id="detail-name"></div>
+      <div class="detail-meta" id="detail-meta"></div>
+    </div>
+    <div class="detail-tabs">
+      <div class="detail-tab active" onclick="setDetailTab('overview', this)">Overview</div>
+      <div class="detail-tab" onclick="setDetailTab('meetings', this)">Meetings</div>
+      <div class="detail-tab" onclick="setDetailTab('pipeline', this)">Pipeline</div>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+  </div>
+</div>
+
+<!-- NEW MEETING MODAL -->
+<div class="modal-overlay" id="meeting-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('meeting-modal')">×</button>
+    <div class="modal-title">New meeting note</div>
+    <div class="field">
+      <label class="field-label">Meeting title</label>
+      <input type="text" class="field-input" id="m-title" placeholder="e.g. Discovery call — BD dashboards">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Account</label>
+        <select class="field-select" id="m-account"></select>
+      </div>
+      <div class="field">
+        <label class="field-label">Opportunity (optional)</label>
+        <select class="field-select" id="m-opportunity"><option value="">— none —</option></select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Date</label>
+        <input type="date" class="field-input" id="m-date">
+      </div>
+      <div class="field">
+        <label class="field-label">Type</label>
+        <select class="field-select" id="m-type">
+          <option>Discovery</option>
+          <option>Demo</option>
+          <option>Renewal</option>
+          <option>QBR</option>
+          <option>Workshop</option>
+          <option>Outreach</option>
+          <option>Follow-up</option>
+          <option>Internal</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Attendees</label>
+      <input type="text" class="field-input" id="m-attendees" placeholder="Names of people in the meeting">
+    </div>
+    <div class="field">
+      <label class="field-label">Notes</label>
+      <textarea class="field-textarea" id="m-notes" placeholder="Context, discussion, key points, objections...&#10;&#10;Write freely — no structure required."></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Next steps</label>
+      <input type="text" class="field-input" id="m-nextsteps" placeholder="Key actions from this meeting">
+    </div>
+    <div class="field">
+      <label class="field-label">Tags</label>
+      <div class="tag-picker" id="m-tags">
+        <div class="tag-option" onclick="toggleTag(this)">renewal</div>
+        <div class="tag-option" onclick="toggleTag(this)">expansion</div>
+        <div class="tag-option" onclick="toggleTag(this)">discovery</div>
+        <div class="tag-option" onclick="toggleTag(this)">at-risk</div>
+        <div class="tag-option" onclick="toggleTag(this)">urgent</div>
+        <div class="tag-option" onclick="toggleTag(this)">licensing</div>
+        <div class="tag-option" onclick="toggleTag(this)">overage</div>
+        <div class="tag-option" onclick="toggleTag(this)">re-engage</div>
+        <div class="tag-option" onclick="toggleTag(this)">follow-up</div>
+        <div class="tag-option" onclick="toggleTag(this)">champion</div>
+        <div class="tag-option" onclick="toggleTag(this)">proposal</div>
+        <div class="tag-option" onclick="toggleTag(this)">enablement</div>
+      </div>
+      <div id="ai-tag-suggest" style="display:none;" class="ai-suggest-row">
+        <span class="ai-suggest-label">AI suggests</span>
+        <div class="ai-suggest-tags" id="ai-suggest-tags"></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+      <button class="btn" onclick="closeModal('meeting-modal')">Cancel</button>
+      <button class="btn" onclick="aiSuggestTags()" style="gap:5px;"><span style="font-size:11px;">✦</span> Suggest tags</button>
+      <button class="btn btn-primary" onclick="saveMeeting()">Save note</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW TASK MODAL -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal" style="max-width:480px;">
+    <button class="modal-close" onclick="closeModal('task-modal')">×</button>
+    <div class="modal-title">New task</div>
+    <div class="field">
+      <label class="field-label">Task</label>
+      <input type="text" class="field-input" id="t-title" placeholder="What needs to happen?">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Account</label>
+        <select class="field-select" id="t-account"><option value="">— no account —</option></select>
+      </div>
+      <div class="field">
+        <label class="field-label">Priority</label>
+        <select class="field-select" id="t-priority">
+          <option>High</option>
+          <option selected>Medium</option>
+          <option>Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Due date (optional)</label>
+      <input type="date" class="field-input" id="t-due">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+      <button class="btn" onclick="closeModal('task-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Add task</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW ACCOUNT MODAL -->
+<div class="modal-overlay" id="account-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('account-modal')">×</button>
+    <div class="modal-title">New account</div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Account name</label>
+        <input type="text" class="field-input" id="a-name" placeholder="Company name">
+      </div>
+      <div class="field">
+        <label class="field-label">Industry</label>
+        <select class="field-select" id="a-industry">
+          <option>Architecture</option>
+          <option>Healthcare</option>
+          <option>Education</option>
+          <option>Hospitality</option>
+          <option>Professional Services</option>
+          <option>Technology</option>
+          <option>Sport & Entertainment</option>
+          <option>Finance</option>
+          <option>Non-profit</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Contacts</label>
+      <div id="a-contacts-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
+      <button type="button" class="btn btn-sm btn-ghost" onclick="addContactRow()" style="color:var(--accent);border-color:var(--accent);">+ Add contact</button>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Stage</label>
+        <select class="field-select" id="a-stage">
+          <option>Active</option>
+          <option>Prospect</option>
+          <option>At-risk</option>
+          <option>Whitespace</option>
+          <option>Churned</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">Tier</label>
+        <select class="field-select" id="a-tier">
+          <option>Tier 1</option>
+          <option>Tier 2</option>
+          <option>Tier 3</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">ARR (AUD)</label>
+        <input type="number" class="field-input" id="a-arr" placeholder="0">
+      </div>
+      <div class="field">
+        <label class="field-label">Renewal date</label>
+        <input type="date" class="field-input" id="a-renewal">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Notes</label>
+      <textarea class="field-textarea" id="a-notes" placeholder="Context about this account..." style="min-height:80px;"></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+      <button class="btn" onclick="closeModal('account-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAccount()">Save account</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW OPPORTUNITY MODAL -->
+<div class="modal-overlay" id="opp-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('opp-modal')">×</button>
+    <div class="modal-title">New opportunity</div>
+    <div class="field">
+      <label class="field-label">Opportunity name</label>
+      <input type="text" class="field-input" id="o-name" placeholder="e.g. Australian Ballet renewal FY26">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Account</label>
+        <select class="field-select" id="o-account"></select>
+      </div>
+      <div class="field">
+        <label class="field-label">Type</label>
+        <select class="field-select" id="o-type">
+          <option>Renewal</option>
+          <option>Expansion</option>
+          <option>New Logo</option>
+          <option>Upsell</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Stage</label>
+        <select class="field-select" id="o-stage">
+          <option>Qualify</option>
+          <option>Discovery</option>
+          <option>Value prop</option>
+          <option>POC</option>
+          <option>Negotiation</option>
+          <option>Closed Won</option>
+          <option>Closed Lost</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">ARR (AUD)</label>
+        <input type="number" class="field-input" id="o-arr" placeholder="0">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Close date</label>
+        <input type="date" class="field-input" id="o-close">
+      </div>
+      <div class="field">
+        <label class="field-label">MEDDPICC notes</label>
+        <input type="text" class="field-input" id="o-meddpicc" placeholder="Key qualification notes">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Next step</label>
+      <input type="text" class="field-input" id="o-nextstep" placeholder="Immediate next action">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+      <button class="btn" onclick="closeModal('opp-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveOpportunity()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ENABLEMENT MODAL -->
+<div class="modal-overlay" id="en-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('en-modal')">×</button>
+    <div class="modal-title">New resource</div>
+    <div class="field">
+      <label class="field-label">Title</label>
+      <input type="text" class="field-input" id="en-title" placeholder="e.g. Architecture use case — project management">
+    </div>
+    <div class="field">
+      <label class="field-label">Content</label>
+      <textarea class="field-textarea" id="en-content" placeholder="Paste the message, talking points, or resource content here..."></textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Category</label>
+        <select class="field-select" id="en-category">
+          <option>use case</option>
+          <option>objection handle</option>
+          <option>ROI proof</option>
+          <option>competitive</option>
+          <option>product update</option>
+          <option>messaging</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">Industry</label>
+        <select class="field-select" id="en-industry">
+          <option>All industries</option>
+          <option>Architecture</option>
+          <option>Healthcare</option>
+          <option>Education</option>
+          <option>Hospitality</option>
+          <option>Professional Services</option>
+          <option>Sport & Entertainment</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+      <button class="btn" onclick="closeModal('en-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEnablement()">Save resource</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEETING DETAIL MODAL -->
+<div class="modal-overlay" id="meeting-detail-modal">
+  <div class="modal" style="width:680px;">
+    <button class="modal-close" onclick="closeModal('meeting-detail-modal')">×</button>
+    <div id="meeting-detail-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+
+// ─── STORAGE ───────────────────────────────────────────────────────────────
+const KEYS = { accounts:'tw_accounts', meetings:'tw_meetings', tasks:'tw_tasks', opps:'tw_opps', enablement:'tw_enablement', todayNotes:'tw_today_notes' };
+const IS_NETLIFY = window.location.protocol !== 'file:';
+
+// Primary store: localStorage (instant)
+// Cloud sync: Netlify Blobs (background, on every save)
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(KEYS[key]) || '[]'); } catch { return []; }
+}
+function save(key, data) {
+  localStorage.setItem(KEYS[key], JSON.stringify(data));
+  if (IS_NETLIFY) cloudSync(key, data);
+}
+function loadStr(key) { return localStorage.getItem(KEYS[key]) || ''; }
+function saveStr(key, val) {
+  localStorage.setItem(KEYS[key], val);
+  if (IS_NETLIFY) cloudSync(key, val);
+}
+
+// Background cloud sync — fire and forget
+async function cloudSync(key, data) {
+  try {
+    await fetch('/api/data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: KEYS[key] || key, value: data })
+    });
+  } catch (e) { /* silent fail — localStorage is the source of truth */ }
+}
+
+// On load: hydrate localStorage from cloud if localStorage is empty
+async function hydrateFromCloud() {
+  if (!IS_NETLIFY) return;
+  const allKeys = Object.keys(KEYS);
+  const hasData = allKeys.some(k => localStorage.getItem(KEYS[k]));
+  if (hasData) {
+    // Push current localStorage to cloud to ensure sync
+    allKeys.forEach(k => {
+      const val = localStorage.getItem(KEYS[k]);
+      if (val) cloudSync(k, JSON.parse(val));
+    });
+    return;
+  }
+  // No local data — pull from cloud
+  try {
+    for (const k of allKeys) {
+      const r = await fetch('/api/data?key=' + KEYS[k]);
+      const val = await r.json();
+      if (val) localStorage.setItem(KEYS[k], JSON.stringify(val));
+    }
+    // Also pull imported IDs and today notes
+    const imported = await (await fetch('/api/data?key=nt_imported_ids')).json();
+    if (imported) localStorage.setItem('nt_imported_ids', JSON.stringify(imported));
+  } catch (e) { /* continue with empty state */ }
+}
+
+// ─── SEED DATA ─────────────────────────────────────────────────────────────
+function seedData() {
+  if (load('accounts').length > 0) return;
+
+  const accounts = [
+    { id: uid(), name: 'Betmakers', contacts: [{ name: 'Chad Jones', email: 'chad.jones@betmakers.com', role: 'Champion' }, { name: 'Adriana Piva', email: 'adriana.piva@betmakers.com', role: 'Stakeholder' }], industry: 'Technology', stage: 'Active', tier: 'Tier 1', arr: 56000, renewal: '2025-12-01', notes: 'WorkCanvas evaluation in progress — Chad trialling for process mapping and whiteboarding (replacing Miro/Jira). Tiered pricing proposal due early next week (25/50/100% seats). Licensing overage (~8 seats) also to resolve before renewal.' },
+    { id: uid(), name: 'The Australian Ballet', contacts: [{ name: 'Damien Calvert', email: 'damienc@australianballet.com.au', role: 'Primary contact' }], industry: 'Sport & Entertainment', stage: 'At-risk', tier: 'Tier 1', arr: 42000, renewal: '2026-03-13', notes: 'Renewal urgent. Expecting to downscale from ~120 to ~100 seats. Staying on Enterprise/Guardian for SSO. Renewal extension requested past 13th. Overlay Solutions (Zirka) is their 3rd party consultant.' },
+    { id: uid(), name: 'Crewe Sharp', contacts: [{ name: 'Samantha Jeffrey', email: 'samantha.jeffrey@crewesharp.com.au', role: 'Champion' }, { name: 'Kayla Rowe', email: 'kayla.rowe@crewesharp.com.au', role: 'User' }], industry: 'Professional Services', stage: 'Active', tier: 'Tier 1', arr: 22000, renewal: '2025-07-01', notes: 'CRM pivot underway — moving ~70-80 WM seats to CRM (~110 total). AI add-ons (Notetaker, monday Vibe) add ~5-6k/qtr. Director meeting being arranged with Trevor + CEO. Adaptive Pace (Jane) is implementation partner.' },
+    { id: uid(), name: 'Luxe Care', contacts: [{ name: 'Graham', email: 'graham@luxecare.com.au', role: 'Champion' }, { name: 'Olivia', email: 'olivia@luxecare.com.au', role: 'Ops' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 1', arr: 19500, renewal: '2025-10-15', notes: 'CRM proposal with board. Board meeting Friday — Graham to provide feedback following week. Suzanne (owner/ops) comfortable with proposal. Follow-up booked Monday 1:30. GACO (Elijah, Tom) are the implementation partner.' },
+    { id: uid(), name: 'DMSI', contacts: [{ name: 'Greg Gill', email: 'ggill@sterland.com.au', role: 'Champion' }, { name: 'Gary Lazaro', email: 'glazaro@dmsi.com', role: 'Stakeholder' }, { name: 'J. Plucknett', email: 'jplucknett@dmsi.com', role: 'Stakeholder' }], industry: 'Technology', stage: 'Active', tier: 'Tier 1', arr: 0, renewal: '', notes: 'End-to-end platform demo completed — "ticks all the boxes". Focus: efficiency + scaling deliveries from 2 to 3/month. Platform decision end of Q2. US stakeholder (Jared) to review recording. Follow-up Tuesday 2pm Brisbane.' },
+    { id: uid(), name: 'Kieser', contacts: [{ name: 'Carol Boughey', email: 'carol.boughey@kieser.com.au', role: 'Champion' }, { name: 'Jen McPherson', email: 'jen.mcpherson@kieser.com.au', role: 'User' }, { name: 'Jessica Falduto', email: 'jessica.falduto@kieser.com.au', role: 'User' }, { name: 'Joshua Stewart', email: 'joshua.stewart@kieser.com.au', role: 'User' }, { name: 'Jeremy Smith', email: 'jeremy.smith@kieser.com.au', role: 'Stakeholder' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 1', arr: 0, renewal: '', notes: 'CRM discussion + workshop sessions. Multiple contacts across team. Heavy discovery phase.' },
+    { id: uid(), name: 'Apiam Animal Health', contacts: [{ name: 'Matt', email: 'matt@apiam.com.au', role: 'Champion' }, { name: 'Duncan Runciman', email: 'duncan.runciman@apiam.com.au', role: 'Stakeholder' }, { name: 'Morgan Todd', email: 'morgan.todd@apiam.com.au', role: 'Stakeholder' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Multiple demo and commercial sessions. WorkPerfect (Sha, Kunaal) are involved as partner. Active evaluation.' },
+    { id: uid(), name: 'Basketball Victoria', contacts: [{ name: 'Arunn S', email: 'arunn.s@basketballvictoria.com.au', role: 'Digital Product Manager' }, { name: 'Brent Sproule', email: 'brent.sproule@basketballvictoria.com.au', role: 'Stakeholder' }, { name: 'Chantal Cox', email: 'chantal.cox@basketballvictoria.com.au', role: 'Stakeholder' }], industry: 'Sport & Entertainment', stage: 'Active', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Reporting and automation improvements needed. Currently using monday as a "Ferrari like a Mazda". Follow-up session on reporting/workload views. Also exploring CRM for sporting orgs.' },
+    { id: uid(), name: 'Montu', contacts: [{ name: 'Joanne K', email: 'joanne.k@montu.com.au', role: 'Marketing ops' }, { name: 'Kate O', email: 'kate.o@montu.com.au', role: 'Stakeholder' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Marketing team. Key stakeholder is Fiona Mancini (resistant to $30k/yr Enterprise). Need partner health check. Standard license blocking key features. Business case for Enterprise in progress.' },
+    { id: uid(), name: 'Ambition Health Group', contacts: [{ name: 'Divyesh', email: 'divyesh@ambitionhealthgroup.au', role: 'Champion' }, { name: 'Suzette', email: 'suzette@ambitionhealthgroup.au', role: 'Ops' }, { name: 'Prachi', email: 'prachi@ambitionhealthgroup.au', role: 'User' }], industry: 'Healthcare', stage: 'Prospect', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Shift intake + rostering demo done. Internal team meeting before Friday to decide. Oliver to send trial link and confirm implementation timeline (~1 month). Nurse4U contacts also in meetings (Ekta, Preet).' },
+    { id: uid(), name: 'Maximus', contacts: [{ name: 'Lani Swanton', email: 'lani.swanton@maximus.com.au', role: 'Champion' }, { name: 'Tiffany Nicholson', email: 'tiffany.nicholson@maximus.com.au', role: 'Stakeholder' }, { name: 'Natalie Braid', email: 'natalie.braid@maximus.com.au', role: 'Stakeholder' }], industry: 'Professional Services', stage: 'Active', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Closing deal in progress. GRO3 (Stewart Bairstow) involved as partner.' },
+    { id: uid(), name: 'Melbourne Cricket Club', contacts: [{ name: 'Sarah Adams', email: 'sarahad@mcc.org.au', role: 'Champion' }, { name: 'Kathryn R', email: 'kathrynr@mcc.org.au', role: 'Stakeholder' }], industry: 'Sport & Entertainment', stage: 'Active', tier: 'Tier 2', arr: 31000, renewal: '2025-11-01', notes: 'Commercial sync done. Expansion whitespace in events and facilities management.' },
+    { id: uid(), name: 'MHFA', contacts: [{ name: 'Emma K', email: 'emmak@mhfa.com.au', role: 'Champion' }, { name: 'Georgia B', email: 'georgiab@mhfa.com.au', role: 'Stakeholder' }, { name: 'Sunao', email: 'sunao@mhfa.com.au', role: 'Stakeholder' }], industry: 'Non-profit', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Discovery + demo sessions. Mental Health First Aid Australia.' },
+    { id: uid(), name: 'TCHG', contacts: [{ name: 'Andre', email: 'andre@tchg.com.au', role: 'Champion' }, { name: 'Nat', email: 'nat@tchg.com.au', role: 'Stakeholder' }, { name: 'Joe', email: 'joe@tchg.com.au', role: 'Stakeholder' }], industry: 'Other', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Commercial discussion held. Multiple stakeholders. Evaluation in progress.' },
+    { id: uid(), name: 'BFT (Body Fit Training)', contacts: [{ name: 'Jack', email: 'jack@bodyfittraining.com', role: 'Champion' }], industry: 'Hospitality', stage: 'Active', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Renewal sync + workshop completed. Fruition Services (Nikki) involved as partner.' },
+    { id: uid(), name: 'RACGP', contacts: [{ name: 'Paul Rivers', email: 'paul.rivers@racgp.org.au', role: 'Champion' }], industry: 'Healthcare', stage: 'Prospect', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Sync call done. Royal Australian College of General Practitioners. High-value prospect.' },
+    { id: uid(), name: 'Compass Education', contacts: [{ name: 'M. Toohey', email: 'mtoohey@griddle.education', role: 'Champion' }], industry: 'Education', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Sync call. Griddle Education email — likely Compass Education.' },
+    { id: uid(), name: 'Camberwell Girls Grammar', contacts: [{ name: 'G. Bennett', email: 'bennettg@cggs.vic.edu.au', role: 'Champion' }, { name: 'A. Morris', email: 'morrisa@cggs.vic.edu.au', role: 'Stakeholder' }], industry: 'Education', stage: 'Active', tier: 'Tier 3', arr: 8500, renewal: '2026-01-31', notes: 'Existing customer. Small team, well-adopted. Expansion potential across departments.' },
+    { id: uid(), name: 'Australian Athletics', contacts: [{ name: 'Chris Boghani', email: 'chris.boghani@athletics.org.au', role: 'Champion' }, { name: 'Chris Brophy', email: 'chris.brophy@athletics.org.au', role: 'Stakeholder' }], industry: 'Sport & Entertainment', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Intro meeting held.' },
+    { id: uid(), name: 'The Y (Katerina)', contacts: [{ name: 'Katerina Brejcha', email: 'katerina.brejcha@the-y.org.au', role: 'Champion' }], industry: 'Non-profit', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Quick sync. The Y (YMCA) — non-profit sector.' },
+    { id: uid(), name: 'PMG Group', contacts: [{ name: 'Nicky', email: 'nicky@pmggroup.com.au', role: 'Champion' }], industry: 'Professional Services', stage: 'Prospect', tier: 'Tier 3', arr: 0, renewal: '', notes: 'Sync call completed.' },
+    { id: uid(), name: 'DKO Architecture', contacts: [{ name: 'Rupert Reed', email: 'rupert@dko.com.au', role: 'Champion' }], industry: 'Architecture', stage: 'Active', tier: 'Tier 1', arr: 28000, renewal: '2025-09-30', notes: 'Re-engagement in progress. BD dashboard workshop on the table. Team grown from 6 to 11. Currently using Trello alongside monday.com.' },
+    { id: uid(), name: 'Keypath Education', contacts: [{ name: 'Tom Nguyen', email: 't.nguyen@keypath.com', role: 'Champion' }], industry: 'Education', stage: 'Prospect', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Big Brain signal. Strong engagement indicators from webinar. First outreach in progress.' },
+    { id: uid(), name: 'Bounce', contacts: [{ name: 'Michelle Park', email: 'm.park@bounce.com.au', role: 'Champion' }], industry: 'Hospitality', stage: 'Active', tier: 'Tier 2', arr: 18000, renewal: '2025-08-30', notes: 'Seat overage discussion. Growing team — could be expansion opportunity.' },
+  ];
+
+  const meetings = [
+    { id: uid(), title: 'Chad & Ollie sync — WorkCanvas evaluation', accountId: accounts[0].id, oppId: '', date: '2026-03-12', type: 'Discovery', attendees: 'Chad Jones (Betmakers), Oliver Wheeler', notes: 'Chad evaluating WorkCanvas to centralise process mapping, prioritisation, and whiteboarding within monday.com — replacing Miro, Jira, and multiple Monday boards.\n\nPreferred pricing: tiered at 25%, 50%, 100% of existing Monday seats. Initial rollout ~25%.\n\nOliver re-enabled WorkCanvas trial for 14 days. Agreed to sort initial use case first, then deeper session with Monday product specialist (~April).', nextSteps: 'Send tiered WorkCanvas pricing proposal (25/50/100% seats) early next week. Confirm trial limits are time-based vs usage-based.', tags: ['expansion', 'proposal'], source: 'notetaker', notetaker_id: '39de5da3-7669-4630-80db-5196d5017b54', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/39de5da3-7669-4630-80db-5196d5017b54' },
+    { id: uid(), title: 'Aust Ballet & monday.com — Renewal sync', accountId: accounts[1].id, oppId: '', date: '2026-03-10', type: 'Renewal', attendees: 'Damien Calvert, Oliver Wheeler', notes: 'Expecting to downscale from ~120 to ~100 seats (19 users not logged in this year). Staying on Enterprise/Guardian for SSO. Renewal extension requested past 13th. Sidekick stays included. Monday Vibe becomes paid add-on.\n\nOverlay Solutions (Zirka) is their 3rd party consultant — Oliver to engage.', nextSteps: 'Request renewal extension. Send updated quote once Damien confirms seat count. Email AI webinar links. Engage Overlay Solutions (Zirka).', tags: ['renewal', 'urgent'], source: 'notetaker', notetaker_id: '66cfeae2-290a-4800-9bfa-4d1055a407b1', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/66cfeae2-290a-4800-9bfa-4d1055a407b1' },
+    { id: uid(), title: 'Crewe Sharp — CRM migration check-in', accountId: accounts[2].id, oppId: '', date: '2026-03-12', type: 'Follow-up', attendees: 'Samantha Jeffrey, Ollie, Elliott (monday.com)', notes: 'Pivoting ~70-80 WM seats to CRM (~110 total). AI add-ons add ~5-6k/qtr. Director meeting being arranged with Trevor + CEO re: AI roadmap.', nextSteps: 'Send updated pricing comparison (WM vs CRM + AI). Schedule director meeting next week. Catch up with Jane after kickoff to finalise seat count.', tags: ['expansion', 'licensing'], source: 'notetaker', notetaker_id: '133d7ff9-6209-4420-82a8-47403f521905', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/133d7ff9-6209-4420-82a8-47403f521905' },
+    { id: uid(), title: 'Luxe Care — Commercials sync', accountId: accounts[3].id, oppId: '', date: '2026-03-11', type: 'Follow-up', attendees: 'Graham (Luxe Care), Oliver Wheeler, Div', notes: 'Board meeting Friday to review CRM proposal. Suzanne comfortable. Graham will update following week.', nextSteps: 'Follow-up meeting Monday 1:30 with Graham. Send Div contact details.', tags: ['proposal', 'follow-up'], source: 'notetaker', notetaker_id: '2df8c4db-aaa5-4b22-8377-16c1bd8b3d26', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/2df8c4db-aaa5-4b22-8377-16c1bd8b3d26' },
+    { id: uid(), title: 'DMSI <> monday.com — Platform demo', accountId: accounts[4].id, oppId: '', date: '2026-03-09', type: 'Demo', attendees: 'Greg Gill, Gary Lazaro, J. Plucknett, Oliver Wheeler, Elliott, Jacky, Div', notes: 'Full platform demo — connected CRM, projects, support. DMSI said it "ticks all the boxes". Goal: increase deliveries from 2 to 3/month. Platform decision end of Q2. US stakeholder Jared to review recording.', nextSteps: 'Send recording + slides. Book follow-up Tuesday 2pm Brisbane. Greg to align with Jared in US.', tags: ['discovery'], source: 'notetaker', notetaker_id: 'a1681c19-a657-4d37-ba3a-b372fd86b3d5', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/a1681c19-a657-4d37-ba3a-b372fd86b3d5' },
+    { id: uid(), title: 'Ambition Health Group — Shift rostering demo', accountId: accounts[10].id, oppId: '', date: '2026-03-11', type: 'Demo', attendees: 'Divyesh, Suzette, Prachi, Ekta, Preet, Oliver Wheeler', notes: 'Shift intake + rostering demo. Team to hold internal meeting and confirm by Friday.', nextSteps: 'Send trial link. Confirm implementation timeline (~1 month). Await decision by Friday.', tags: ['discovery'], source: 'notetaker', notetaker_id: '2998a2b4-0908-4fa2-b0bf-57c535332d04', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/2998a2b4-0908-4fa2-b0bf-57c535332d04' },
+    { id: uid(), title: 'Basketball Victoria — Platform review sync', accountId: accounts[7].id, oppId: '', date: '2026-03-10', type: 'Follow-up', attendees: 'Arunn S, Brent Sproule, Oliver Wheeler', notes: 'Reporting skewed across active/completed boards. Underusing platform. Follow-up session on reporting deep-dive agreed.', nextSteps: 'Investigate multi-board reporting. Send AI webinar links. Book follow-up Friday.', tags: ['enablement', 'follow-up'], source: 'notetaker', notetaker_id: 'c43ae504-3a38-4b97-a110-19097a71f305', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/c43ae504-3a38-4b97-a110-19097a71f305' },
+    { id: uid(), title: 'Montu — Marketing platform sync', accountId: accounts[8].id, oppId: '', date: '2026-03-12', type: 'Discovery', attendees: 'Joanne K (Montu), Oliver Wheeler', notes: 'Standard license blocking portfolio dashboards. Fiona Mancini dissatisfied. Business case for Enterprise in progress.', nextSteps: 'Introduce to monday partner for health check. Review Enterprise proposals. Send written next steps.', tags: ['expansion', 'at-risk'], source: 'notetaker', notetaker_id: '8f5051b9-19c1-4751-b40e-0f605b338345', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/8f5051b9-19c1-4751-b40e-0f605b338345' },
+    { id: uid(), title: 'DKO — Initial re-engagement outreach', accountId: accounts[21].id, oppId: '', date: '2026-03-04', type: 'Outreach', attendees: 'Rupert Reed, Oliver Wheeler', notes: 'Cold re-engagement. Rupert receptive. BD team grown from 6 to 11 — needs better tooling.', nextSteps: 'Book discovery call', tags: ['re-engage'] },
+  ];
+
+  const tasks = [
+    { id: uid(), title: 'Send tiered WorkCanvas pricing proposal to Chad (25/50/100% seats)', accountId: accounts[0].id, priority: 'High', due: '2026-03-16', done: false },
+    { id: uid(), title: 'Confirm WorkCanvas trial limits are time-based — update Chad', accountId: accounts[0].id, priority: 'High', due: '2026-03-14', done: false },
+    { id: uid(), title: 'Keep extending WorkCanvas trial for Betmakers', accountId: accounts[0].id, priority: 'Medium', due: '', done: false },
+    { id: uid(), title: 'Request renewal extension for Australian Ballet past 13th', accountId: accounts[1].id, priority: 'High', due: '2026-03-13', done: false },
+    { id: uid(), title: 'Send Australian Ballet updated renewal quote (once seat count confirmed)', accountId: accounts[1].id, priority: 'High', due: '2026-03-20', done: false },
+    { id: uid(), title: 'Send Crewe Sharp WM vs CRM pricing comparison', accountId: accounts[2].id, priority: 'High', due: '2026-03-15', done: false },
+    { id: uid(), title: 'Follow-up with Graham (Luxe Care) Monday 1:30', accountId: accounts[3].id, priority: 'High', due: '2026-03-16', done: false },
+    { id: uid(), title: 'Send DMSI recording + slides from demo', accountId: accounts[4].id, priority: 'High', due: '2026-03-14', done: false },
+    { id: uid(), title: 'Book DMSI follow-up Tuesday 2pm Brisbane', accountId: accounts[4].id, priority: 'High', due: '2026-03-14', done: false },
+    { id: uid(), title: 'Send Ambition Health Group trial link', accountId: accounts[10].id, priority: 'High', due: '2026-03-14', done: false },
+    { id: uid(), title: 'Follow up Rupert Reed (DKO) — confirm BD workshop date', accountId: accounts[21].id, priority: 'Medium', due: '2026-03-15', done: false },
+    { id: uid(), title: 'Prep Keypath Education outreach sequence', accountId: accounts[22].id, priority: 'Medium', due: '2026-03-18', done: false },
+  ];
+
+  const opps = [
+    { id: uid(), name: 'Australian Ballet — FY26 Renewal', accountId: accounts[1].id, type: 'Renewal', stage: 'Negotiation', arr: 38000, close: '2026-04-15', meddpicc: 'Champion: Damien Calvert. Downscaling ~120 → ~100 seats. Staying Enterprise/Guardian. Renewal extension requested.', nextStep: 'Send updated quote once seat count confirmed' },
+    { id: uid(), name: 'Betmakers — WorkCanvas Expansion', accountId: accounts[0].id, type: 'Expansion', stage: 'Discovery', arr: 8400, close: '2026-05-30', meddpicc: 'Champion: Chad Jones. Pain: fragmented tooling (Miro, Jira, multiple boards). Initial rollout ~25% seats. Trial active.', nextStep: 'Send tiered pricing proposal (25/50/100% seats) early next week' },
+    { id: uid(), name: 'Crewe Sharp — WM to CRM Migration', accountId: accounts[2].id, type: 'Expansion', stage: 'Value prop', arr: 28000, close: '2026-05-01', meddpicc: 'Champion: Sam Jeffrey. ~110 CRM seats, 70-80 from WM. AI add-ons ~5-6k/qtr extra. Director meeting being arranged.', nextStep: 'Send pricing comparison + schedule director meeting' },
+    { id: uid(), name: 'Luxe Care — CRM New Logo', accountId: accounts[3].id, type: 'New Logo', stage: 'Negotiation', arr: 12000, close: '2026-04-30', meddpicc: 'Champion: Graham. Owners comfortable. Board meeting Friday. GACO as partner.', nextStep: 'Follow-up Monday after board decision' },
+    { id: uid(), name: 'DMSI — Platform New Logo', accountId: accounts[4].id, type: 'New Logo', stage: 'Discovery', arr: 35000, close: '2026-06-30', meddpicc: 'Champion: Greg Gill. Goal: increase deliveries 2→3/month. Decision end of Q2. US stakeholder Jared involved.', nextStep: 'Send recording + slides. Book follow-up Tuesday.' },
+    { id: uid(), name: 'Ambition Health Group — New Logo', accountId: accounts[10].id, type: 'New Logo', stage: 'POC', arr: 9000, close: '2026-04-30', meddpicc: 'Champion: Divyesh. Shift intake + rostering use case. Internal decision by Friday.', nextStep: 'Send trial link. Confirm decision Friday.' },
+    { id: uid(), name: 'Keypath Education — New Logo', accountId: accounts[22].id, type: 'New Logo', stage: 'Qualify', arr: 45000, close: '2026-07-01', meddpicc: 'Big Brain signal. Strong webinar engagement. First outreach in progress.', nextStep: 'First outreach to Tom Nguyen' },
+    { id: uid(), name: 'DKO — BD Dashboard Expansion', accountId: accounts[21].id, type: 'Expansion', stage: 'Discovery', arr: 12000, close: '2026-05-30', meddpicc: 'Champion: Rupert Reed. Pain: no pipeline visibility. Team grown from 6 to 11.', nextStep: 'Demo prototype BD pipeline view' },
+    { id: uid(), name: 'MCC — Events Expansion', accountId: accounts[11].id, type: 'Expansion', stage: 'Discovery', arr: 14000, close: '2026-06-30', meddpicc: 'Champions: Sarah Adams, Kathryn R. Whitespace: events + facilities teams not yet on platform.', nextStep: 'Identify facilities team stakeholder' },
+  ];
+
+  const enablement = [
+    { id: uid(), title: 'Architecture firm use case — project delivery tracking', content: 'monday.com helps architecture firms manage complex multi-stage projects across design, documentation, and construction phases. Teams get full visibility on deliverables, timelines, and resourcing in one place — replacing the spreadsheet chaos that typically slows handoffs between disciplines.', category: 'use case', industry: 'Architecture' },
+    { id: uid(), title: '"We already use Trello" — objection handle', content: 'Trello is great for simple task boards, but it lacks the cross-team visibility and automation that monday.com provides at scale. When teams grow beyond ~10 people or have multiple concurrent projects, the limitations show up fast. Monday.com gives you Trello\'s simplicity plus reporting, dashboards, and automations that actually save hours each week.', category: 'objection handle', industry: 'All industries' },
+    { id: uid(), title: 'ROI summary — time saved per user per week', content: 'Average monday.com customer saves 7.5 hours per user per week through automation and reduced status meetings. At 20 users at $80/hr average, that\'s $12,000/week recovered. Annual license cost typically < 2 weeks of recovered time.', category: 'ROI proof', industry: 'All industries' },
+    { id: uid(), title: 'Healthcare — compliance and shift rostering', content: 'Healthcare providers use monday.com to manage shift rostering, compliance checklists, and incident tracking. The platform\'s automation capabilities reduce manual scheduling overhead by ~60% and create auditable records for compliance requirements.', category: 'use case', industry: 'Healthcare' },
+    { id: uid(), title: 'Education sector — admin and accreditation tracking', content: 'Schools and universities use monday.com to manage accreditation workflows, staff onboarding, event planning, and curriculum delivery. Adoption typically starts in one admin team and spreads organically when other departments see the dashboards.', category: 'use case', industry: 'Education' },
+  ];
+
+  save('accounts', accounts);
+  save('meetings', meetings);
+  save('tasks', tasks);
+  save('opps', opps);
+  save('enablement', enablement);
+}
+
+// ─── UTILITIES ─────────────────────────────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function daysUntil(d) {
+  if (!d) return null;
+  const diff = new Date(d) - new Date();
+  return Math.ceil(diff / 86400000);
+}
+function fmtARR(n) {
+  if (!n || n === 0) return '—';
+  return '$' + Number(n).toLocaleString('en-AU');
+}
+
+const TAG_COLORS = {
+  renewal: 'coral', expansion: 'green', discovery: 'blue', 'at-risk': 'coral',
+  urgent: 'coral', licensing: 'amber', overage: 'amber', 're-engage': 'purple',
+  'follow-up': 'gray', champion: 'teal', proposal: 'purple', enablement: 'blue',
+};
+function tagHtml(t) {
+  const c = TAG_COLORS[t] || 'gray';
+  return `<span class="tag tag-${c}">${t}</span>`;
+}
+function stageTag(s) {
+  const m = { Active:'green', 'At-risk':'coral', Prospect:'blue', Whitespace:'purple', Churned:'gray' };
+  return `<span class="tag tag-${m[s]||'gray'}">${s}</span>`;
+}
+function tierTag(t) {
+  const m = { 'Tier 1':'purple', 'Tier 2':'blue', 'Tier 3':'gray' };
+  return `<span class="tag tag-${m[t]||'gray'}">${t}</span>`;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function getAccountName(id) {
+  const a = load('accounts').find(x => x.id === id);
+  return a ? a.name : '—';
+}
+
+// ─── NAVIGATION ────────────────────────────────────────────────────────────
+function showView(id, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  refreshView(id);
+}
+
+function refreshView(id) {
+  if (id === 'today') renderToday();
+  if (id === 'accounts') renderAccounts();
+  if (id === 'meetings') renderMeetings();
+  if (id === 'pipeline') renderPipeline();
+  if (id === 'enablement') renderEnablement();
+  if (id === 'notetaker') renderNotetaker();
+  if (id === 'tags') renderTags();
+  if (id === 'scratchpad') renderScratchpad();
+}
+
+// ─── TODAY ──────────────────────────────────────────────────────────────────
+function renderToday() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('today-title').textContent =
+    (now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening') + ', Ollie.';
+  document.getElementById('today-subtitle').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('topbar-date').textContent =
+    `${now.getDate()} ${months[now.getMonth()].slice(0,3)} ${now.getFullYear()}`;
+
+  const tasks = load('tasks');
+  const meetings = load('meetings');
+  const opps = load('opps');
+  const accounts = load('accounts');
+
+  // Stats
+  const openTasks = tasks.filter(t => !t.done).length;
+  const activeAccts = accounts.filter(a => a.stage === 'Active').length;
+  const atRisk = accounts.filter(a => a.stage === 'At-risk').length;
+  const pipelineArr = opps.filter(o => !['Closed Won','Closed Lost'].includes(o.stage)).reduce((s,o) => s + (Number(o.arr)||0), 0);
+  document.getElementById('today-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Open tasks</div><div class="stat-val">${openTasks}</div></div>
+    <div class="stat-card"><div class="stat-label">Active accounts</div><div class="stat-val">${activeAccts}</div></div>
+    <div class="stat-card"><div class="stat-label">At-risk</div><div class="stat-val" style="color:var(--coral)">${atRisk}</div></div>
+    <div class="stat-card"><div class="stat-label">Pipeline ARR</div><div class="stat-val" style="font-size:18px;">${fmtARR(pipelineArr)}</div></div>
+  `;
+
+  // Tasks
+  const sorted = [...tasks].sort((a,b) => {
+    const p = {High:0,Medium:1,Low:2};
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return (p[a.priority]||1) - (p[b.priority]||1);
+  });
+  const active = sorted.filter(t => !t.done);
+  const completed = sorted.filter(t => t.done);
+
+  document.getElementById('today-tasks-list').innerHTML = active.length === 0
+    ? '<div style="color:var(--text3);font-size:13px;padding:12px 0;">No open tasks. Good work!</div>'
+    : active.map(t => `
+      <div class="task-row">
+        <div class="task-cb" onclick="toggleTask('${t.id}')"></div>
+        <div class="task-text">${t.title}${t.due ? `<span style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-left:8px;">${fmtDate(t.due)}</span>` : ''}</div>
+        ${t.accountId ? `<div class="task-acct" onclick="openAccountDetail('${t.accountId}')">${getAccountName(t.accountId)}</div>` : ''}
+      </div>`).join('');
+
+  const toggleEl = document.getElementById('today-completed-toggle');
+  const completedList = document.getElementById('today-completed-list');
+  const toggleBtn = document.getElementById('completed-toggle-btn');
+  if (completed.length > 0) {
+    toggleEl.style.display = 'block';
+    toggleBtn.textContent = (completedList.style.display === 'block' ? '▾ ' : '▸ ') + completed.length + ' completed';
+    completedList.innerHTML = completed.map(t => `
+      <div class="completed-task">
+        <div class="task-cb done" onclick="toggleTask('${t.id}')"></div>
+        <div class="task-text">${t.title}</div>
+        ${t.accountId ? `<div class="task-acct">${getAccountName(t.accountId)}</div>` : ''}
+      </div>`).join('');
+  } else {
+    toggleEl.style.display = 'none';
+  }
+
+  // Recent meetings — show from local store + any unimported NT meetings at top
+  const importedIds = JSON.parse(localStorage.getItem('nt_imported_ids') || '[]');
+  const unimported = (typeof NT_MEETINGS !== 'undefined')
+    ? NT_MEETINGS.filter(m => !importedIds.includes(m.id)).slice(0, 3)
+    : [];
+  const recentLocal = [...meetings].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 5);
+
+  let recentHtml = '';
+  if (unimported.length > 0) {
+    recentHtml += `<div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);padding:0 0 6px;margin-bottom:2px;">${unimported.length} not yet imported</div>`;
+    recentHtml += unimported.map(m => `
+      <div class="task-row" style="cursor:pointer;" onclick="showView('notetaker', document.querySelectorAll('.nav-item')[5])">
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:500;">${m.title}</div>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono);">${m.account || '—'} · ${new Date(m.date).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</div>
+        </div>
+        <span style="font-size:9px;font-family:var(--mono);background:var(--accent-bg);color:var(--accent);padding:2px 7px;border-radius:99px;white-space:nowrap;">import</span>
+      </div>`).join('');
+    recentHtml += `<div style="border-top:1px solid var(--border);margin:8px 0 6px;"></div>`;
+  }
+
+  recentHtml += recentLocal.length === 0
+    ? '<div style="color:var(--text3);font-size:12px;">No meetings logged yet.</div>'
+    : recentLocal.map(m => `
+      <div class="task-row" onclick="openMeetingDetail('${m.id}')" style="cursor:pointer;">
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:500;">${m.title}</div>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono);">${getAccountName(m.accountId)} · ${fmtDate(m.date)}</div>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;">
+          ${m.source === 'notetaker' ? '<span style="font-size:9px;font-family:var(--mono);background:var(--accent-bg);color:var(--accent);padding:1px 6px;border-radius:99px;">notetaker</span>' : ''}
+          <span class="tag tag-gray">${m.type}</span>
+        </div>
+      </div>`).join('');
+
+  document.getElementById('today-recent-meetings').innerHTML = recentHtml;
+
+  // Urgent
+  const urgent = accounts.filter(a => a.stage === 'At-risk' || (a.renewal && daysUntil(a.renewal) < 60));
+  document.getElementById('today-urgent').innerHTML = urgent.length === 0
+    ? '<div style="color:var(--text3);font-size:12px;">Nothing urgent right now.</div>'
+    : urgent.map(a => {
+        const days = a.renewal ? daysUntil(a.renewal) : null;
+        const cls = days !== null && days < 30 ? 'renewal-urgent' : days < 60 ? 'renewal-soon' : 'renewal-ok';
+        return `<div class="task-row" onclick="openAccountDetail('${a.id}')" style="cursor:pointer;">
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;">${a.name}</div>
+            <div style="font-size:11px;color:var(--text3);">${a.stage}</div>
+          </div>
+          ${days !== null ? `<div class="${cls}">${days}d</div>` : ''}
+        </div>`;
+      }).join('');
+
+  // Restore today notes
+  document.getElementById('today-notes').value = loadStr('todayNotes');
+
+  updateBadges();
+}
+
+function saveTodayNotes() {
+  saveStr('todayNotes', document.getElementById('today-notes').value);
+  toast('Notes saved');
+}
+
+function toggleTask(id) {
+  const tasks = load('tasks');
+  const t = tasks.find(x => x.id === id);
+  if (t) t.done = !t.done;
+  save('tasks', tasks);
+  renderToday();
+}
+
+
+function updateBadges() {
+  document.getElementById('badge-meetings').textContent = load('meetings').length;
+  document.getElementById('badge-pipeline').textContent = load('opps').filter(o => !['Closed Won','Closed Lost'].includes(o.stage)).length;
+  document.getElementById('badge-enablement').textContent = load('enablement').length;
+}
+
+// ─── ACCOUNTS ───────────────────────────────────────────────────────────────
+let acctFilter = 'all';
+function setAcctFilter(f, el) {
+  acctFilter = f;
+  document.querySelectorAll('#view-accounts .filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderAccounts();
+}
+
+function renderAccounts() {
+  const accounts = load('accounts');
+  const meetings = load('meetings');
+  const q = document.getElementById('acct-search')?.value?.toLowerCase() || '';
+  let filtered = accounts.filter(a => {
+    const contactStr = (a.contacts||[]).map(c=>`${c.name} ${c.email}`).join(' ') + (a.contact||'') + (a.email||'');
+    const matchQ = !q || a.name.toLowerCase().includes(q) || contactStr.toLowerCase().includes(q);
+    const matchF = acctFilter === 'all' || a.stage === acctFilter;
+    return matchQ && matchF;
+  }).sort((a,b) => {
+    const t = {'Tier 1':0,'Tier 2':1,'Tier 3':2};
+    return (t[a.tier]||1) - (t[b.tier]||1);
+  });
+
+  document.getElementById('accounts-subtitle').textContent = `${filtered.length} account${filtered.length!==1?'s':''}`;
+
+  const tbody = document.getElementById('accounts-tbody');
+  tbody.innerHTML = filtered.length === 0
+    ? '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3);">No accounts found</td></tr>'
+    : filtered.map(a => {
+        const lastMeeting = meetings.filter(m => m.accountId === a.id).sort((x,y) => y.date.localeCompare(x.date))[0];
+        const days = a.renewal ? daysUntil(a.renewal) : null;
+        const renewalClass = days !== null ? (days < 30 ? 'renewal-urgent' : days < 90 ? 'renewal-soon' : 'renewal-ok') : '';
+        const renewalText = days !== null ? `${fmtDate(a.renewal)} <span class="${renewalClass}">(${days}d)</span>` : '—';
+        // Support both old single-contact and new contacts array
+        const contacts = a.contacts || (a.contact ? [{ name: a.contact, email: a.email||'', role:'' }] : []);
+        const contactsHtml = contacts.slice(0,3).map(c =>
+          `<span style="font-size:10px;font-family:var(--mono);background:var(--surface2);padding:1px 7px;border-radius:99px;white-space:nowrap;">${c.name||c.email||''}</span>`
+        ).join('') + (contacts.length > 3 ? `<span style="font-size:10px;color:var(--text3);font-family:var(--mono);">+${contacts.length-3}</span>` : '');
+        return `<tr onclick="openAccountDetail('${a.id}')">
+          <td><div class="acct-name">${a.name}</div></td>
+          <td><div style="display:flex;gap:4px;flex-wrap:wrap;">${contactsHtml || '<span style="color:var(--text3);font-size:11px;">—</span>'}</div></td>
+          <td>${stageTag(a.stage)}</td>
+          <td>${tierTag(a.tier)}</td>
+          <td><span style="font-size:12px;color:var(--text2);">${a.industry||'—'}</span></td>
+          <td><span style="font-family:var(--mono);font-size:12px;color:var(--green);">${fmtARR(a.arr)}</span></td>
+          <td><span style="font-size:12px;">${renewalText}</span></td>
+          <td><span style="font-size:12px;color:var(--text3);">${lastMeeting ? fmtDate(lastMeeting.date) : '—'}</span></td>
+        </tr>`;
+      }).join('');
+}
+
+// ─── ACCOUNT DETAIL ─────────────────────────────────────────────────────────
+let currentDetailAccount = null;
+let currentDetailTab = 'overview';
+
+function openAccountDetail(id) {
+  const accounts = load('accounts');
+  const a = accounts.find(x => x.id === id);
+  if (!a) return;
+  currentDetailAccount = a;
+  currentDetailTab = 'overview';
+  document.getElementById('detail-name').textContent = a.name;
+  document.getElementById('detail-meta').innerHTML = `${stageTag(a.stage)} ${tierTag(a.tier)} <span class="tag tag-gray">${a.industry||''}</span>`;
+  document.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('.detail-tab').classList.add('active');
+  renderDetailBody();
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function renderDetailBody() {
+  const a = currentDetailAccount;
+  const meetings = load('meetings').filter(m => m.accountId === a.id).sort((x,y) => y.date.localeCompare(x.date));
+  const opps = load('opps').filter(o => o.accountId === a.id);
+  const body = document.getElementById('detail-body');
+
+  if (currentDetailTab === 'overview') {
+    // Support both old single-contact and new contacts array
+    const contacts = a.contacts || (a.contact ? [{ name: a.contact, email: a.email || '', role: '' }] : []);
+    const contactsHtml = contacts.length === 0 ? '<span style="color:var(--text3);">No contacts added</span>' :
+      contacts.map(c => `
+        <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);">
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:500;">${c.name||''}</div>
+            ${c.role ? `<div style="font-size:11px;color:var(--text3);font-family:var(--mono);">${c.role}</div>` : ''}
+          </div>
+          ${c.email ? `<a href="mailto:${c.email}" style="font-size:11px;color:var(--accent);font-family:var(--mono);">${c.email}</a>` : ''}
+        </div>`).join('');
+
+    body.innerHTML = `
+      <div id="ai-account-summary">
+        <div class="ai-box">
+          <div class="ai-box-header"><div class="ai-pulse"></div> AI summary</div>
+          <div class="ai-loading" id="ai-summary-text">Loading account summary...</div>
+        </div>
+      </div>
+      <div class="detail-props">
+        <div><div class="detail-prop-label">ARR</div><div class="detail-prop-val" style="color:var(--green);font-family:var(--mono);">${fmtARR(a.arr)}</div></div>
+        <div><div class="detail-prop-label">Renewal date</div><div class="detail-prop-val">${fmtDate(a.renewal)}</div></div>
+        <div><div class="detail-prop-label">Meetings logged</div><div class="detail-prop-val">${meetings.length}</div></div>
+        <div><div class="detail-prop-label">Open opportunities</div><div class="detail-prop-val">${opps.filter(o=>!['Closed Won','Closed Lost'].includes(o.stage)).length}</div></div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="detail-prop-label" style="margin-bottom:8px;">Contacts</div>
+        ${contactsHtml}
+      </div>
+      ${a.notes ? `<div style="margin-bottom:16px;"><div class="detail-prop-label">Account notes</div><div style="font-size:13px;color:var(--text2);line-height:1.7;margin-top:6px;">${a.notes}</div></div>` : ''}
+      <div style="display:flex;gap:8px;margin-top:16px;">
+        <button class="btn btn-sm btn-primary" onclick="openNewMeetingForAccount('${a.id}')">+ Meeting note</button>
+        <button class="btn btn-sm" onclick="openNewOppForAccount('${a.id}')">+ Opportunity</button>
+      </div>
+    `;
+    loadAISummary(a);
+  } else if (currentDetailTab === 'meetings') {
+    body.innerHTML = meetings.length === 0
+      ? `<div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-text">No meeting notes yet for this account.</div></div>`
+      : meetings.map(m => `
+        <div class="note-card" onclick="openMeetingDetail('${m.id}')">
+          <div class="note-card-header">
+            <div class="note-card-title">${m.title}</div>
+            <div class="note-card-date">${fmtDate(m.date)}</div>
+          </div>
+          <div class="note-card-body">${(m.notes||'').slice(0,140)}${(m.notes||'').length>140?'…':''}</div>
+          <div class="note-card-tags">${(m.tags||[]).map(tagHtml).join('')}</div>
+        </div>`).join('');
+    body.innerHTML += `<button class="btn btn-sm btn-primary" style="margin-top:12px;" onclick="openNewMeetingForAccount('${a.id}')">+ New meeting note</button>`;
+  } else if (currentDetailTab === 'pipeline') {
+    const pipelineStages = ['Qualify','Discovery','Value prop','POC','Negotiation'];
+    body.innerHTML = opps.length === 0
+      ? `<div class="empty-state"><div class="empty-state-icon">💰</div><div class="empty-state-text">No opportunities for this account yet.</div></div>`
+      : opps.map(o => `
+        <div class="pipeline-card" style="margin-bottom:10px;">
+          <div class="pipeline-card-name">${o.name}</div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">${typeTag(o.type)} ${oppStageTag(o.stage)}</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span style="font-family:var(--mono);color:var(--green);font-weight:500;">${fmtARR(o.arr)}</span>
+            <span style="font-family:var(--mono);color:var(--text3);">Close ${fmtDate(o.close)}</span>
+          </div>
+          ${o.nextStep ? `<div style="margin-top:8px;font-size:12px;color:var(--text2);">→ ${o.nextStep}</div>` : ''}
+        </div>`).join('');
+    body.innerHTML += `<button class="btn btn-sm btn-primary" onclick="openNewOppForAccount('${a.id}')">+ New opportunity</button>`;
+  }
+}
+
+function typeTag(t) {
+  const m = {Renewal:'coral',Expansion:'green','New Logo':'blue',Upsell:'teal'};
+  return `<span class="tag tag-${m[t]||'gray'}">${t}</span>`;
+}
+function oppStageTag(s) {
+  const m = {Qualify:'gray',Discovery:'blue','Value prop':'purple',POC:'amber',Negotiation:'amber','Closed Won':'green','Closed Lost':'gray'};
+  return `<span class="tag tag-${m[s]||'gray'}">${s}</span>`;
+}
+
+function setDetailTab(tab, el) {
+  currentDetailTab = tab;
+  document.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderDetailBody();
+}
+
+function closeDetail(e) {
+  if (e.target === document.getElementById('detail-overlay')) closeDetailPanel();
+}
+function closeDetailPanel() {
+  document.getElementById('detail-overlay').classList.remove('open');
+}
+
+// AI Account Summary
+async function loadAISummary(account) {
+  const meetings = load('meetings').filter(m => m.accountId === account.id).sort((x,y) => y.date.localeCompare(x.date)).slice(0,5);
+  const opps = load('opps').filter(o => o.accountId === account.id);
+  const tasks = load('tasks').filter(t => t.accountId === account.id && !t.done);
+
+  const context = `Account: ${account.name}
+Stage: ${account.stage} | Tier: ${account.tier} | Industry: ${account.industry}
+ARR: ${fmtARR(account.arr)} | Renewal: ${fmtDate(account.renewal)}
+Account notes: ${account.notes || 'none'}
+Recent meetings (${meetings.length}): ${meetings.map(m => `${m.date}: ${m.title} — ${(m.notes||'').slice(0,150)}`).join('\n')}
+Open opportunities: ${opps.map(o => `${o.name} (${o.stage}, ${fmtARR(o.arr)}, close ${fmtDate(o.close)})`).join(', ') || 'none'}
+Open tasks: ${tasks.map(t => t.title).join(', ') || 'none'}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are a sales intelligence assistant for an Account Executive at monday.com covering APJ. Given account data, provide a crisp 2-3 sentence summary of the current account situation and 2-3 specific suggested next steps. Format: first a brief paragraph summary, then a line break, then next steps as a bullet list starting with "→". Be specific and actionable. No preamble.',
+        messages: [{ role: 'user', content: context }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || 'Unable to generate summary.';
+    const el = document.getElementById('ai-summary-text');
+    if (!el) return;
+    const parts = text.split(/\n→/);
+    const summary = parts[0].trim();
+    const steps = parts.slice(1).map(s => s.trim()).filter(Boolean);
+    el.className = 'ai-box-text';
+    el.innerHTML = summary;
+    if (steps.length > 0) {
+      const stepsBox = document.createElement('div');
+      stepsBox.className = 'next-steps-box';
+      stepsBox.innerHTML = `<div class="ai-box-header"><div class="ai-pulse" style="background:var(--teal)"></div> Suggested next steps</div>` +
+        steps.map(s => `<div class="next-steps-item">${s}</div>`).join('');
+      document.getElementById('ai-account-summary').appendChild(stepsBox);
+    }
+  } catch(e) {
+    const el = document.getElementById('ai-summary-text');
+    if (el) { el.className = 'ai-box-text'; el.textContent = `${account.name} — ${account.stage} account. ${account.notes || ''}`; }
+  }
+}
+
+// ─── MEETINGS ───────────────────────────────────────────────────────────────
+let meetingFilter = 'all';
+function setMeetingFilter(f, el) {
+  meetingFilter = f;
+  document.querySelectorAll('#view-meetings .filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderMeetings();
+}
+
+function renderMeetings() {
+  const meetings = load('meetings');
+  const q = document.getElementById('meeting-search')?.value?.toLowerCase() || '';
+  let filtered = meetings.filter(m => {
+    const matchQ = !q || m.title.toLowerCase().includes(q) || (m.notes||'').toLowerCase().includes(q) || getAccountName(m.accountId).toLowerCase().includes(q);
+    const matchF = meetingFilter === 'all' || (m.tags||[]).includes(meetingFilter);
+    return matchQ && matchF;
+  }).sort((a,b) => b.date.localeCompare(a.date));
+
+  document.getElementById('meetings-subtitle').textContent = `${filtered.length} note${filtered.length!==1?'s':''}`;
+  const list = document.getElementById('meetings-list');
+  list.innerHTML = filtered.length === 0
+    ? `<div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-text">No meeting notes yet. Log your first one.</div></div>`
+    : filtered.map(m => `
+      <div class="meeting-card" onclick="openMeetingDetail('${m.id}')">
+        <div class="meeting-card-top">
+          <div class="meeting-card-title">${m.title}</div>
+          <div class="meeting-card-date">${fmtDate(m.date)}</div>
+        </div>
+        <div class="meeting-card-meta">
+          <span class="tag tag-gray">${m.type}</span>
+          <span style="font-size:12px;color:var(--text3);font-family:var(--mono);">${getAccountName(m.accountId)}</span>
+          ${(m.tags||[]).map(tagHtml).join('')}
+        </div>
+        <div class="meeting-card-preview">${(m.notes||'').slice(0,160)}${(m.notes||'').length>160?'…':''}</div>
+        ${m.nextSteps ? `<div style="margin-top:8px;font-size:12px;color:var(--text3);">→ ${m.nextSteps}</div>` : ''}
+      </div>`).join('');
+}
+
+function openMeetingDetail(id) {
+  const m = load('meetings').find(x => x.id === id);
+  if (!m) return;
+  document.getElementById('meeting-detail-content').innerHTML = `
+    <div style="margin-bottom:4px;display:flex;gap:6px;flex-wrap:wrap;">${stageTag(load('accounts').find(a=>a.id===m.accountId)?.stage||'')}<span class="tag tag-gray">${m.type}</span>${(m.tags||[]).map(tagHtml).join('')}</div>
+    <div style="font-size:22px;font-weight:500;margin:10px 0 4px;letter-spacing:-.01em;">${m.title}</div>
+    <div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:20px;">${getAccountName(m.accountId)} · ${fmtDate(m.date)} · ${m.attendees||''}</div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;">
+    <div style="font-size:14px;line-height:1.8;white-space:pre-wrap;color:var(--text);">${m.notes||''}</div>
+    ${m.nextSteps ? `<div style="margin-top:20px;background:var(--surface2);border-radius:8px;padding:12px 16px;font-size:13px;"><span style="font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);">Next steps</span><div style="margin-top:6px;color:var(--text);">→ ${m.nextSteps}</div></div>` : ''}
+    <div style="margin-top:20px;display:flex;gap:8px;">
+      <button class="btn btn-sm btn-ghost" onclick="deleteMeeting('${m.id}')" style="color:var(--coral);">Delete</button>
+    </div>
+  `;
+  document.getElementById('meeting-detail-modal').classList.add('open');
+}
+
+function deleteMeeting(id) {
+  if (!confirm('Delete this meeting note?')) return;
+  save('meetings', load('meetings').filter(m => m.id !== id));
+  closeModal('meeting-detail-modal');
+  renderMeetings();
+  updateBadges();
+  toast('Meeting note deleted');
+}
+
+// ─── PIPELINE ───────────────────────────────────────────────────────────────
+function renderPipeline() {
+  const opps = load('opps');
+  const stages = ['Qualify','Discovery','Value prop','POC','Negotiation','Closed Won'];
+  const totalActive = opps.filter(o => !['Closed Won','Closed Lost'].includes(o.stage)).reduce((s,o) => s+(Number(o.arr)||0),0);
+  document.getElementById('pipeline-subtitle').textContent = `${opps.filter(o=>!['Closed Won','Closed Lost'].includes(o.stage)).length} open · ${fmtARR(totalActive)} pipeline`;
+
+  document.getElementById('pipeline-cols').innerHTML = stages.map(stage => {
+    const cards = opps.filter(o => o.stage === stage);
+    return `
+      <div class="pipeline-col">
+        <div class="pipeline-col-header">
+          <span class="pipeline-col-name">${stage}</span>
+          <span class="pipeline-col-count">${cards.length}</span>
+        </div>
+        ${cards.length === 0 ? `<div style="font-size:12px;color:var(--text3);padding:12px;text-align:center;">—</div>` :
+          cards.map(o => `
+            <div class="pipeline-card">
+              <div class="pipeline-card-name">${o.name}</div>
+              <div class="pipeline-card-acct">${getAccountName(o.accountId)}</div>
+              <div style="display:flex;gap:5px;margin-bottom:8px;">${typeTag(o.type)}</div>
+              <div class="pipeline-card-footer">
+                <span class="pipeline-card-arr">${fmtARR(o.arr)}</span>
+                <span class="pipeline-card-date">${fmtDate(o.close)}</span>
+              </div>
+              ${o.nextStep ? `<div style="margin-top:8px;font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:8px;">→ ${o.nextStep}</div>` : ''}
+            </div>`).join('')}
+      </div>`;
+  }).join('');
+}
+
+// ─── ENABLEMENT ─────────────────────────────────────────────────────────────
+let enFilter = 'all';
+function setEnFilter(f, el) {
+  enFilter = f;
+  document.querySelectorAll('#view-enablement .filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderEnablement();
+}
+
+function renderEnablement() {
+  const items = load('enablement');
+  const q = document.getElementById('en-search')?.value?.toLowerCase() || '';
+  let filtered = items.filter(e => {
+    const matchQ = !q || e.title.toLowerCase().includes(q) || (e.content||'').toLowerCase().includes(q);
+    const matchF = enFilter === 'all' || e.category === enFilter;
+    return matchQ && matchF;
+  });
+
+  document.getElementById('enablement-grid').innerHTML = filtered.length === 0
+    ? `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-state-icon">📚</div><div class="empty-state-text">No resources yet. Add your first one.</div></div>`
+    : filtered.map(e => `
+      <div class="enablement-card" onclick="copyEnablement('${e.id}')">
+        <div class="enablement-card-title">${e.title}</div>
+        <div class="enablement-card-body">${(e.content||'').slice(0,160)}${(e.content||'').length>160?'…':''}</div>
+        <div class="enablement-card-footer">
+          <span class="tag tag-blue">${e.category}</span>
+          <span class="tag tag-gray">${e.industry}</span>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--text3);font-family:var(--mono);">Click to copy</div>
+      </div>`).join('');
+}
+
+function copyEnablement(id) {
+  const e = load('enablement').find(x => x.id === id);
+  if (!e) return;
+  navigator.clipboard.writeText(e.content || e.title).then(() => toast('Copied to clipboard'));
+}
+
+// ─── MODALS ─────────────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function populateAccountSelects() {
+  const accounts = load('accounts');
+  const opts = accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+  ['m-account','t-account','o-account'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const prefix = id === 't-account' ? '<option value="">— no account —</option>' : '';
+      el.innerHTML = prefix + opts;
+    }
+  });
+  const oppOpts = '<option value="">— none —</option>' + load('opps').map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+  document.getElementById('m-opportunity').innerHTML = oppOpts;
+}
+
+function openNewMeeting() {
+  populateAccountSelects();
+  document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
+  ['m-title','m-attendees','m-notes','m-nextsteps'].forEach(id => document.getElementById(id).value = '');
+  document.querySelectorAll('#m-tags .tag-option').forEach(t => t.classList.remove('selected'));
+  document.getElementById('ai-tag-suggest').style.display = 'none';
+  openModal('meeting-modal');
+}
+
+function openNewMeetingForAccount(accountId) {
+  openNewMeeting();
+  setTimeout(() => { document.getElementById('m-account').value = accountId; }, 50);
+  closeDetailPanel();
+}
+
+function openNewTask() {
+  populateAccountSelects();
+  document.getElementById('t-title').value = '';
+  document.getElementById('t-due').value = '';
+  openModal('task-modal');
+}
+
+function addContactRow(name='', email='', role='') {
+  const list = document.getElementById('a-contacts-list');
+  if (!list) return;
+  const row = document.createElement('div');
+  row.className = 'a-contact-row';
+  row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 120px 32px;gap:6px;align-items:center;';
+  row.innerHTML = `
+    <input type="text" class="field-input a-contact-name" placeholder="Name" value="${name}" style="font-size:12px;padding:6px 10px;">
+    <input type="email" class="field-input a-contact-email" placeholder="email@company.com" value="${email}" style="font-size:12px;padding:6px 10px;">
+    <input type="text" class="field-input a-contact-role" placeholder="Role" value="${role}" style="font-size:12px;padding:6px 10px;">
+    <button type="button" onclick="this.closest('.a-contact-row').remove()" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;line-height:1;padding:0;">×</button>`;
+  list.appendChild(row);
+}
+
+function openNewAccount() {
+  document.getElementById('a-name').value = '';
+  document.getElementById('a-arr').value = '';
+  document.getElementById('a-notes').value = '';
+  document.getElementById('a-renewal').value = '';
+  document.getElementById('a-contacts-list').innerHTML = '';
+  addContactRow(); // start with one empty row
+  openModal('account-modal');
+}
+
+function openNewOpportunity() {
+  populateAccountSelects();
+  ['o-name','o-arr','o-close','o-meddpicc','o-nextstep'].forEach(id => document.getElementById(id).value = '');
+  openModal('opp-modal');
+}
+
+function openNewOppForAccount(accountId) {
+  openNewOpportunity();
+  setTimeout(() => { document.getElementById('o-account').value = accountId; }, 50);
+  closeDetailPanel();
+}
+
+function openNewEnablement() {
+  ['en-title','en-content'].forEach(id => document.getElementById(id).value = '');
+  openModal('en-modal');
+}
+
+// ─── SAVE HANDLERS ──────────────────────────────────────────────────────────
+function saveMeeting() {
+  const title = document.getElementById('m-title').value.trim();
+  if (!title) { alert('Please add a meeting title.'); return; }
+  const tags = Array.from(document.querySelectorAll('#m-tags .tag-option.selected')).map(t => t.textContent.trim());
+  const meetings = load('meetings');
+  meetings.unshift({
+    id: uid(),
+    title,
+    accountId: document.getElementById('m-account').value,
+    oppId: document.getElementById('m-opportunity').value,
+    date: document.getElementById('m-date').value,
+    type: document.getElementById('m-type').value,
+    attendees: document.getElementById('m-attendees').value.trim(),
+    notes: document.getElementById('m-notes').value.trim(),
+    nextSteps: document.getElementById('m-nextsteps').value.trim(),
+    tags
+  });
+  save('meetings', meetings);
+  closeModal('meeting-modal');
+  renderMeetings();
+  renderToday();
+  updateBadges();
+  toast('Meeting note saved');
+}
+
+function saveTask() {
+  const title = document.getElementById('t-title').value.trim();
+  if (!title) return;
+  const tasks = load('tasks');
+  tasks.unshift({
+    id: uid(),
+    title,
+    accountId: document.getElementById('t-account').value,
+    priority: document.getElementById('t-priority').value,
+    due: document.getElementById('t-due').value,
+    done: false
+  });
+  save('tasks', tasks);
+  closeModal('task-modal');
+  renderToday();
+  toast('Task added');
+}
+
+function saveAccount() {
+  const name = document.getElementById('a-name').value.trim();
+  if (!name) return;
+  // Collect contacts from dynamic rows
+  const contacts = [];
+  document.querySelectorAll('.a-contact-row').forEach(row => {
+    const n = row.querySelector('.a-contact-name')?.value.trim();
+    const e = row.querySelector('.a-contact-email')?.value.trim();
+    const r = row.querySelector('.a-contact-role')?.value.trim();
+    if (n || e) contacts.push({ name: n || '', email: e || '', role: r || '' });
+  });
+  const accounts = load('accounts');
+  accounts.push({
+    id: uid(),
+    name,
+    contacts,
+    industry: document.getElementById('a-industry').value,
+    stage: document.getElementById('a-stage').value,
+    tier: document.getElementById('a-tier').value,
+    arr: Number(document.getElementById('a-arr').value) || 0,
+    renewal: document.getElementById('a-renewal').value,
+    notes: document.getElementById('a-notes').value.trim()
+  });
+  save('accounts', accounts);
+  closeModal('account-modal');
+  renderAccounts();
+  updateBadges();
+  toast('Account saved');
+}
+
+function saveOpportunity() {
+  const name = document.getElementById('o-name').value.trim();
+  if (!name) return;
+  const opps = load('opps');
+  opps.push({
+    id: uid(),
+    name,
+    accountId: document.getElementById('o-account').value,
+    type: document.getElementById('o-type').value,
+    stage: document.getElementById('o-stage').value,
+    arr: Number(document.getElementById('o-arr').value) || 0,
+    close: document.getElementById('o-close').value,
+    meddpicc: document.getElementById('o-meddpicc').value.trim(),
+    nextStep: document.getElementById('o-nextstep').value.trim()
+  });
+  save('opps', opps);
+  closeModal('opp-modal');
+  renderPipeline();
+  updateBadges();
+  toast('Opportunity saved');
+}
+
+function saveEnablement() {
+  const title = document.getElementById('en-title').value.trim();
+  if (!title) return;
+  const items = load('enablement');
+  items.unshift({
+    id: uid(),
+    title,
+    content: document.getElementById('en-content').value.trim(),
+    category: document.getElementById('en-category').value,
+    industry: document.getElementById('en-industry').value
+  });
+  save('enablement', items);
+  closeModal('en-modal');
+  renderEnablement();
+  updateBadges();
+  toast('Resource saved');
+}
+
+// ─── AI TAG SUGGESTION ──────────────────────────────────────────────────────
+function toggleTag(el) { el.classList.toggle('selected'); }
+
+function aiSuggestTags() {
+  const notes = document.getElementById('m-notes').value.trim().toLowerCase();
+  const title = document.getElementById('m-title').value.trim().toLowerCase();
+  const type = document.getElementById('m-type').value.toLowerCase();
+  if (!notes && !title) { toast('Add some notes first'); return; }
+
+  const text = title + ' ' + notes + ' ' + type;
+  const rules = {
+    'renewal': ['renew','renewal','contract','expire'],
+    'expansion': ['expand','expansion','additional','more seats','workcanvas','new team','growth','upsell'],
+    'discovery': ['discovery','explore','understand','pain','challenge','demo'],
+    'at-risk': ['risk','concern','dissatisfied','unhappy','cancel','churn','at-risk'],
+    'urgent': ['urgent','asap','deadline','critical','immediately','by friday','by eow'],
+    'licensing': ['license','licensing','seat','seats','enterprise','plan','pricing','commercial','quote'],
+    'overage': ['overage','over-licensed','over licensed','excess'],
+    're-engage': ['re-engage','re-engagement','reengag','cold','silence','lapsed'],
+    'follow-up': ['follow up','follow-up','next steps','next week','circle back'],
+    'champion': ['champion','advocate','sponsor','internal support'],
+    'proposal': ['proposal','quote','pricing','commercial'],
+    'enablement': ['enablement','resource','training','webinar','tutorial']
+  };
+
+  const suggested = Object.entries(rules)
+    .filter(([tag, keywords]) => keywords.some(kw => text.includes(kw)))
+    .map(([tag]) => tag)
+    .slice(0, 5);
+
+  const suggestEl = document.getElementById('ai-tag-suggest');
+  const tagsEl = document.getElementById('ai-suggest-tags');
+  suggestEl.style.display = 'flex';
+  tagsEl.innerHTML = suggested.length > 0
+    ? suggested.map(t => `<span class="ai-suggest-tag" onclick="applyTag('${t}')">${t}</span>`).join('')
+    : '<span style="font-size:11px;color:var(--text3);">No strong matches — tag manually</span>';
+}
+
+function applyTag(tag) {
+  const el = Array.from(document.querySelectorAll('#m-tags .tag-option')).find(t => t.textContent.trim() === tag);
+  if (el) el.classList.add('selected');
+  toast(`Tag "${tag}" applied`);
+}
+
+// ─── NOTETAKER SYNC ──────────────────────────────────────────────────────────
+// Data is fetched by Claude and hardcoded here. To get fresh meetings, ask Claude
+// to run a new Notetaker sync and it will update this file directly.
+
+const NT_MEETINGS = [
+  {id:"39de5da3-7669-4630-80db-5196d5017b54",title:"Chad & Ollie sync",account:"Betmakers",date:"2026-03-12",type:"Discovery",attendees:"Chad Jones",summary:"Chad and Ollie reviewed how WorkCanvas fits into BetMakers' product planning workflows, clarified trial behavior, and aligned on next steps for pricing and future enablement. Chad will continue evaluating WorkCanvas for process mapping, prioritisation, and whiteboarding. Preferred pricing: tiered at 25%, 50%, 100% of seats. Oliver re-enabled trial for 14 days.",my_actions:["Keep extending the WorkCanvas trial for BetMakers during the evaluation period.","Prepare and send WorkCanvas pricing proposal covering 25%, 50%, and 100% of existing Monday seats — deliver early next week.","Confirm internally whether the WorkCanvas trial limits are time-based rather than usage-based and update Chad."],tags:["expansion","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/39de5da3-7669-4630-80db-5196d5017b54"},
+  {id:"8f5051b9-19c1-4751-b40e-0f605b338345",title:"Montu and monday.com - Sync",account:"Montu",date:"2026-03-12",type:"Follow-up",attendees:"Joanne K",summary:"Montu marketing team walked through current Monday.com setup, bottlenecks, and constraints. Standard license blocking portfolio dashboards and capacity features Joanne designed the workflow around. Fiona Mancini dissatisfied — wants single-board view and dashboards, resistant to $30k/yr Enterprise. Partner health check needed.",my_actions:["Review previous Enterprise licensing proposals and help build a business case showing time savings vs current standard plan.","Write and share a short meeting summary for Joanne to pass on to Fiona Mancini.","Introduce Kate Obermeyer to a monday.com partner for a free health check.","Send Joanne written next steps and proposed timing for follow-up work."],tags:["at-risk","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/8f5051b9-19c1-4751-b40e-0f605b338345"},
+  {id:"133d7ff9-6209-4420-82a8-47403f521905",title:"Crewe Sharp & monday.com - Check-in",account:"Crewe Sharp",date:"2026-03-12",type:"Follow-up",attendees:"Samantha Jeffrey",summary:"Aligning Crewe Sharp's shift from WM to CRM. ~110 CRM seats, 70-80 moving from WM. AI add-ons add ~5-6k/qtr. Director meeting being arranged with Trevor and possibly CEO to discuss AI roadmap and build confidence.",my_actions:["Send Sam Jeffrey updated email showing current invoicing schedule and clear price comparison: existing WM vs proposed CRM with AI additions.","Schedule meeting next week between monday.com ANZ director and Sam Jeffrey / Crewe Sharp executives."],tags:["expansion","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/133d7ff9-6209-4420-82a8-47403f521905"},
+  {id:"2998a2b4-0908-4fa2-b0bf-57c535332d04",title:"Ambition Health Group & monday.com - Demo",account:"Ambition Health Group",date:"2026-03-11",type:"Demo",attendees:"Divyesh, Suzette, Prachi, Ekta, Preet",summary:"Reviewed Monday.com for shift intake, rostering, and communications. Centralise client and shift info, eliminate verbal/email handovers. Board config accepted as good starting structure. Team to hold internal meeting and confirm by Friday.",my_actions:["Send the Ambition Health Group team a Monday.com trial link to test the proposed workflow.","Consult with Monday.com technical team to confirm configuration effort and timeline (estimated ~1 month)."],tags:["discovery"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/2998a2b4-0908-4fa2-b0bf-57c535332d04"},
+  {id:"2df8c4db-aaa5-4b22-8377-16c1bd8b3d26",title:"Luxe Care & monday.com - Sync",account:"Luxe Care",date:"2026-03-11",type:"Follow-up",attendees:"Graham",summary:"Aligned on CRM proposal pending board approval Friday. Suzanne (owner) comfortable with proposal. Graham to provide feedback following week. Follow-up meeting booked Monday 1:30.",my_actions:["Hold follow-up meeting with Graham Monday at 1:30 to review board feedback on CRM proposal.","Send Graham a follow-up note including Div's contact details and monday.com AI developments."],tags:["proposal","follow-up"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/2df8c4db-aaa5-4b22-8377-16c1bd8b3d26"},
+  {id:"66cfeae2-290a-4800-9bfa-4d1055a407b1",title:"Aust Ballet & monday.com - Sync",account:"The Australian Ballet",date:"2026-03-10",type:"Renewal",attendees:"Damien Calvert",summary:"Renewal discussed. Expecting to downscale from ~120 to ~100 seats (19 users not logged in this year). Staying on Enterprise/Guardian for SSO. Renewal extension requested past 13th. Sidekick stays included, Vibe becomes paid add-on. Overlay Solutions (Zirka) is 3rd party consultant.",my_actions:["Request a renewal extension beyond 13 March to allow time to confirm license counts and pricing.","Send Damien an updated renewal quote once he confirms the final seat count (~100).","Email Damien links to upcoming monday.com AI webinars (Sidekick agents, Vibe coding).","Engage with Overlay Solutions (Zirka) to coordinate on the account.","Inform internal monday.com stakeholders about anticipated downscaling and show-week constraints."],tags:["renewal","urgent","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/66cfeae2-290a-4800-9bfa-4d1055a407b1"},
+  {id:"c43ae504-3a38-4b97-a110-19097a71f305",title:"Basketball Victoria & monday.com - Sync",account:"Basketball Victoria",date:"2026-03-10",type:"Follow-up",attendees:"Arunn S, Brent Sproule",summary:"New digital PM Arunn outlined reporting challenges across active/completed boards causing skewed metrics. Platform underused ('Ferrari like a Mazda'). Fragmented tech stack (HubSpot, multiple registration tools). Reporting deep-dive session agreed.",my_actions:["Investigate and propose a reporting setup that unifies metrics across active and completed task boards.","Schedule and conduct a follow-up session on reporting, workload/calendar views.","Send AI webinar links to Arunn.","Send written meeting summary and propose times for deeper-dive call."],tags:["follow-up","enablement"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/c43ae504-3a38-4b97-a110-19097a71f305"},
+  {id:"a1681c19-a657-4d37-ba3a-b372fd86b3d5",title:"DMSI <> monday.com - Demo",account:"DMSI",date:"2026-03-09",type:"Demo",attendees:"Greg Gill, Gary Lazaro, J. Plucknett",summary:"Full platform demo — CRM, projects, support connected. DMSI confirmed it 'ticks all the boxes'. Goal: increase deliveries from 2 to 3/month. Platform decision end of Q2. US stakeholder Jared to review recording. Follow-up booked Tuesday 2pm Brisbane.",my_actions:["Send meeting recording and presented slides to DMSI (Greg and Gary) for Jared to review.","Schedule follow-up meeting Tuesday at 2pm Brisbane time (1pm your time) to review success plan and commercial details."],tags:["discovery"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/a1681c19-a657-4d37-ba3a-b372fd86b3d5"},
+  {id:"07b2cc8b-1b8d-4cdc-b0e8-22430bd9fa77",title:"Apiam Animal Health / Work Perfect - Sync",account:"Apiam Animal Health",date:"2026-03-06",type:"Follow-up",attendees:"Matt, Duncan Runciman, Morgan Todd",summary:"Aligned on AI pricing, 4-week MVP rollout, and acquisition workflows in monday.com. CRM licensing confirmed. Work Perfect (Sha, Kunaal) as implementation partner. ~30 initial users. License activation to start next Monday.",my_actions:["Review subscription form, confirm signature area location, and resend corrected form to Matt White.","Set monday.com license activation to start next Monday so Apiam can begin as soon as paperwork is signed."],tags:["licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/07b2cc8b-1b8d-4cdc-b0e8-22430bd9fa77"},
+  {id:"cdf91c24-ce5e-447b-b0dc-3055fc3da519",title:"CGGS <> monday.com - Sync",account:"Camberwell Girls Grammar",date:"2026-03-05",type:"Follow-up",attendees:"G. Bennett, A. Morris",summary:"Reviewed CGGS marketing team's monday.com setup. Portfolio visibility and capacity tracking gaps identified. Team to start experimenting with Sidekick. Roadmap session to be scheduled.",my_actions:["Send follow-up information about monday.com AI features including how to access Sidekick in their enterprise account.","Prepare and share agenda for dedicated roadmap session covering new features and AI tools."],tags:["follow-up","enablement"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/cdf91c24-ce5e-447b-b0dc-3055fc3da519"},
+  {id:"d861ac81-1cc5-4294-a325-26f30b6560a8",title:"Crewe Sharp & Monday.com sync",account:"Crewe Sharp",date:"2026-03-05",type:"Follow-up",attendees:"Samantha Jeffrey",summary:"Planning Monday.com implementation and licensing changes. ~80 WM seats to CRM pivot agreed as starting point (125 WM seats, 104 used, 30 CRM with ~13 used). Vibe strongly recommended for CSV member data imports. AI notetaker demonstrated for MD who prefers physical documents.",my_actions:["Prepare and send quote for pivoting ~80 WM seats to CRM including AI capabilities.","Confirm with Jane Chen offline that key WM functionality (checklists, subitems) is available in CRM before finalising seat pivot."],tags:["expansion","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/d861ac81-1cc5-4294-a325-26f30b6560a8"},
+  {id:"32925f43-206d-4d2b-82c2-938a60662efd",title:"Montu & monday.com | Sync",account:"Montu",date:"2026-03-05",type:"Follow-up",attendees:"Kate O",summary:"Montu Leafio workspace structure conceptually strong but needs optimization in dashboards and reporting. Partner health check agreed for free 30-min session. Cross-team workflows and CRM opportunities identified. AI (Sidekick, Vibe) needs clean data first.",my_actions:["Introduce Kate to a monday.com implementation partner for free 30-min health check and email Kate recommendations.","Reach out to Montu's monday.com admins to understand which teams use monday.com.","Email Kate links to upcoming monday AI webinars (Sidekick, Vibe, agents)."],tags:["follow-up"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/32925f43-206d-4d2b-82c2-938a60662efd"},
+  {id:"7cdd1fb6-5829-4afa-8e85-a6a020c09ac6",title:"Luxe Care & monday.com - Commercials",account:"Luxe Care",date:"2026-03-04",type:"Follow-up",attendees:"Graham, Olivia",summary:"10-seat CRM option aligned as likely starting point. 25-seat option B kept as future expansion path. ~20k AUD implementation estimate in range for Graham. Go-live around May if commercial approval in March. Follow-up Wednesday 1pm booked.",my_actions:["Send formal monday.com licensing quote and proposal with both meeting recordings for Luxe Care internal review.","Hold follow-up meeting with Graham next Wednesday at 1:00 to walk through quote and proposal."],tags:["proposal","licensing","follow-up"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/7cdd1fb6-5829-4afa-8e85-a6a020c09ac6"},
+  {id:"7819d197-e4a3-4673-abc9-aff21eb83ab2",title:"MCC <> monday.com - Commercials sync",account:"Melbourne Cricket Club",date:"2026-03-04",type:"Follow-up",attendees:"Sarah Adams, Kathryn R",summary:"Contract lifecycle management goals aligned. 30-seat Enterprise CRM at ~22k/yr proposed. MCC taking to CFO — no fixed budget yet, 30 users likely an overestimate. April pricing also needed for their budgeting cycle.",my_actions:["Add 10-seat pricing option slide to commercial presentation before sending to MCC.","Send updated commercial proposal (10-seat and 30-seat options) plus Melbourne roundtable invitation to MCC.","Create placeholder meeting for next week to align on CFO feedback."],tags:["proposal","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/7819d197-e4a3-4673-abc9-aff21eb83ab2"},
+  {id:"4153a759-c44d-495f-9324-e0ccadae9fd6",title:"MHFA <> monday.com - Demo",account:"MHFA",date:"2026-03-03",type:"Demo",attendees:"Georgia B, Emma K, Sunao",summary:"Quality and governance dashboard demo for MHFA's rapid partner growth (12 to 52 global partners). Strong alignment on audit tracking, compliance workflows, and AI capabilities. MHFA to discuss internally with IT (Mitch) and revert in 2 weeks.",my_actions:["Send MHFA information and pricing for monday.com AI capabilities to support discussions with Mitch from IT."],tags:["discovery","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/4153a759-c44d-495f-9324-e0ccadae9fd6"},
+  {id:"bff41a85-b92b-41f9-813c-7c6e056c61d9",title:"Kieser - Monday.com CRM Discussion",account:"Kieser",date:"2026-03-03",type:"Discovery",attendees:"Carol Boughey, Jen McPherson, Jeremy Smith, Jessica Falduto, Joshua Stewart",summary:"Evaluated Monday.com CRM vs Logic Plus for case management and referrer workflows. Sliding doors moment — extend Logic Plus internally or adopt pre-built CRM. Enterprise tier required for security and permissions. Partner scoping session needed next.",my_actions:["Reach back out to Carol after her internal meeting to align on licensing expectations, decision-makers, and timing.","Send follow-up to Kieser summarising key points and proposed next steps including partner scoping call."],tags:["discovery","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/bff41a85-b92b-41f9-813c-7c6e056c61d9"},
+];
+
+function renderNotetakerEmpty() {
+  renderNotetaker();
+}
+
+function requestNewSync() {
+  document.getElementById('nt-status').innerHTML = `
+    <div class="nt-status-bar">
+      To get the latest meetings, ask Claude: <strong style="margin-left:6px;">"Run a notetaker sync"</strong> — Claude will fetch from monday.com and update this file directly.
+    </div>`;
+}
+
+function renderNotetaker() {
+  const importedIds = JSON.parse(localStorage.getItem('nt_imported_ids') || '[]');
+  const container = document.getElementById('nt-meetings-container');
+  const pending = NT_MEETINGS.filter(m => !importedIds.includes(m.id));
+  const done = NT_MEETINGS.filter(m => importedIds.includes(m.id));
+
+  document.getElementById('nt-subtitle').textContent =
+    `Last synced: 13 Mar 2026 · ${pending.length} to import · ${done.length} already imported`;
+
+  if (pending.length === 0 && done.length === 0) {
+    container.innerHTML = `<div class="nt-empty"><div class="nt-empty-icon">🎙️</div><div class="nt-empty-text">No meetings yet</div></div>`;
+    return;
+  }
+
+  let html = '';
+
+  if (pending.length > 0) {
+    html += pending.map(m => renderNtCard(m, false)).join('');
+  }
+
+  if (done.length > 0) {
+    html += `<div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);padding:20px 0 8px;border-top:1px solid var(--border);margin-top:8px;">Already imported (${done.length})</div>`;
+    html += done.map(m => renderNtCard(m, true)).join('');
+  }
+
+  container.innerHTML = html;
+}
+
+function renderNtCard(m, imported) {
+  const accounts = load('accounts');
+  const accountOpts = accounts.map(a =>
+    `<option value="${a.id}" ${a.name === m.account ? 'selected' : ''}>${a.name}</option>`
+  ).join('');
+
+  return `
+    <div class="nt-card ${imported ? 'imported' : ''}" id="nt-card-${m.id}">
+      <div class="nt-card-header">
+        <div class="nt-card-info">
+          <div class="nt-card-title">${m.title}</div>
+          <div class="nt-card-meta">
+            <span>${new Date(m.date).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}</span>
+            <span class="tag tag-gray">${m.type}</span>
+            ${m.tags.map(t => `<span class="tag tag-${TAG_COLORS[t]||'gray'}">${t}</span>`).join('')}
+          </div>
+          <div class="nt-card-participants">
+            ${m.attendees.split(',').map(a => `<span class="nt-participant">${a.trim()}</span>`).join('')}
+          </div>
+        </div>
+        <a href="${m.link}" target="_blank" class="btn btn-sm btn-ghost" style="font-size:11px;flex-shrink:0;">View in monday ↗</a>
+      </div>
+      <div class="nt-card-body">
+        <div class="nt-section-label">Summary</div>
+        <div class="nt-summary-text">${m.summary}</div>
+        ${m.my_actions.length > 0 ? `
+          <div class="nt-section-label">Your action items</div>
+          ${m.my_actions.map(a => `
+            <div class="nt-action-item">
+              <span class="nt-action-owner mine">You</span>
+              <span>${a}</span>
+            </div>`).join('')}` : ''}
+      </div>
+      <div class="nt-card-footer">
+        ${imported ? `
+          <div class="nt-imported-badge">✓ Imported</div>` : `
+          <div class="nt-match-row">
+            <span class="nt-match-label">Account</span>
+            <select class="nt-acct-select" id="acct-sel-${m.id}">
+              <option value="">— no account —</option>
+              ${accountOpts}
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="importNtMeeting('${m.id}')">Import</button>`}
+      </div>
+    </div>`;
+}
+
+function importNtMeeting(id) {
+  const m = NT_MEETINGS.find(x => x.id === id);
+  if (!m) return;
+
+  const accountId = document.getElementById('acct-sel-' + id)?.value || '';
+  const meetings = load('meetings');
+  meetings.unshift({
+    id: uid(), title: m.title, accountId, oppId: '', date: m.date,
+    type: m.type, attendees: m.attendees, notes: m.summary,
+    nextSteps: m.my_actions.join('\n'), tags: m.tags,
+    source: 'notetaker', notetaker_id: m.id, notetaker_link: m.link
+  });
+  save('meetings', meetings);
+
+  if (m.my_actions.length > 0) {
+    const tasks = load('tasks');
+    m.my_actions.forEach(action => {
+      tasks.unshift({ id: uid(), title: action, accountId, priority: 'Medium', due: '', done: false, source: 'notetaker' });
+    });
+    save('tasks', tasks);
+  }
+
+  const imported = JSON.parse(localStorage.getItem('nt_imported_ids') || '[]');
+  imported.push(id);
+  localStorage.setItem('nt_imported_ids', JSON.stringify(imported));
+  if (IS_NETLIFY) cloudSync('nt_imported_ids', imported);
+
+  renderNotetaker();
+  updateBadges();
+  renderToday();
+  toast(`"${m.title}" imported — ${m.my_actions.length} task${m.my_actions.length !== 1 ? 's' : ''} created`);
+}
+
+// ─── END NOTETAKER ────────────────────────────────────────────────────────────
+
+
+// ─── COMPLETED TASKS TOGGLE ──────────────────────────────────────────────────
+function toggleCompleted() {
+  const list = document.getElementById('today-completed-list');
+  const btn = document.getElementById('completed-toggle-btn');
+  const tasks = load('tasks');
+  const completed = tasks.filter(t => t.done);
+  const isOpen = list.style.display === 'block';
+  list.style.display = isOpen ? 'none' : 'block';
+  btn.textContent = (isOpen ? '▸ ' : '▾ ') + completed.length + ' completed';
+}
+
+// ─── SCRATCH PAD ─────────────────────────────────────────────────────────────
+const SCRATCH_KEY = 'tw_scratchpad';
+
+function loadScratch() {
+  try { return JSON.parse(localStorage.getItem(SCRATCH_KEY) || '[]'); } catch { return []; }
+}
+function saveScratch(notes) {
+  localStorage.setItem(SCRATCH_KEY, JSON.stringify(notes));
+  if (IS_NETLIFY) cloudSync('scratchpad', notes);
+}
+
+function saveTodayCapture() {
+  const text = document.getElementById('today-notes').value.trim();
+  if (!text) return;
+  const notes = loadScratch();
+  notes.unshift({ id: uid(), text, created: new Date().toISOString() });
+  saveScratch(notes);
+  document.getElementById('today-notes').value = '';
+  toast('Saved to scratch pad');
+}
+
+function renderScratchpad() {
+  const notes = loadScratch();
+  const list = document.getElementById('scratch-list');
+  if (!list) return;
+
+  if (notes.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-text">No notes yet. Start capturing from the Today page or click + New note.</div></div>`;
+    return;
+  }
+
+  list.innerHTML = notes.map(n => `
+    <div class="scratch-card" id="sc-${n.id}">
+      <div class="scratch-card-date">${new Date(n.created).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="scratch-card-body" contenteditable="true" onblur="updateScratch('${n.id}', this.textContent)">${n.text}</div>
+      <div class="scratch-card-actions">
+        <button class="btn btn-sm btn-ghost" onclick="deleteScratch('${n.id}')" style="color:var(--coral);font-size:11px;">Delete</button>
+        <button class="btn btn-sm btn-ghost" onclick="copyToClipboard('${n.id}')" style="font-size:11px;">Copy</button>
+      </div>
+    </div>`).join('');
+}
+
+function addScratchNote() {
+  const notes = loadScratch();
+  const newNote = { id: uid(), text: '', created: new Date().toISOString() };
+  notes.unshift(newNote);
+  saveScratch(notes);
+  renderScratchpad();
+  // Focus the new note
+  setTimeout(() => {
+    const el = document.getElementById('sc-' + newNote.id)?.querySelector('.scratch-card-body');
+    if (el) { el.focus(); el.textContent = ''; }
+  }, 50);
+}
+
+function updateScratch(id, text) {
+  const notes = loadScratch();
+  const n = notes.find(x => x.id === id);
+  if (n) n.text = text.trim();
+  saveScratch(notes.filter(n => n.text));
+}
+
+function deleteScratch(id) {
+  saveScratch(loadScratch().filter(n => n.id !== id));
+  renderScratchpad();
+  toast('Note deleted');
+}
+
+function copyToClipboard(id) {
+  const n = loadScratch().find(x => x.id === id);
+  if (n) navigator.clipboard.writeText(n.text).then(() => toast('Copied'));
+}
+
+// ─── TAGS VIEW ───────────────────────────────────────────────────────────────
+let activeTagFilter = null;
+
+function getAllTags() {
+  const meetings = load('meetings');
+  const tagMap = {};
+  meetings.forEach(m => {
+    (m.tags || []).forEach(t => {
+      if (!tagMap[t]) tagMap[t] = [];
+      tagMap[t].push({ type: 'meeting', item: m });
+    });
+  });
+  return tagMap;
+}
+
+function renderTags() {
+  const q = document.getElementById('tag-search')?.value?.toLowerCase() || '';
+  const tagMap = getAllTags();
+  const cloudEl = document.getElementById('tags-cloud');
+  const resultsEl = document.getElementById('tags-results');
+  if (!cloudEl) return;
+
+  // Filter tags by search
+  const tags = Object.keys(tagMap).filter(t => !q || t.includes(q)).sort();
+
+  const TAG_COLORS_MAP = {
+    renewal: 'coral', expansion: 'green', discovery: 'blue', 'at-risk': 'coral',
+    urgent: 'coral', licensing: 'amber', overage: 'amber', 're-engage': 'purple',
+    'follow-up': 'gray', champion: 'teal', proposal: 'purple', enablement: 'blue'
+  };
+
+  cloudEl.innerHTML = `<div class="tag-cloud">
+    ${tags.map(t => `
+      <div class="tag-cloud-item ${activeTagFilter === t ? 'active' : ''}" onclick="filterByTag('${t}')">
+        <span>${t}</span>
+        <span class="tag-count">${tagMap[t].length}</span>
+      </div>`).join('')}
+    ${tags.length === 0 ? '<div style="color:var(--text3);font-size:13px;">No tags found.</div>' : ''}
+  </div>`;
+
+  // Results
+  if (!activeTagFilter) {
+    resultsEl.innerHTML = '<div style="color:var(--text3);font-size:13px;">Click a tag to filter meetings and notes.</div>';
+    return;
+  }
+
+  const items = tagMap[activeTagFilter] || [];
+  resultsEl.innerHTML = `
+    <div class="tag-results-header">${items.length} item${items.length !== 1 ? 's' : ''} tagged "${activeTagFilter}"</div>
+    ${items.map(({ item: m }) => `
+      <div class="meeting-card" onclick="openMeetingDetail('${m.id}')">
+        <div class="meeting-card-top">
+          <div class="meeting-card-title">${m.title}</div>
+          <div class="meeting-card-date">${fmtDate(m.date)}</div>
+        </div>
+        <div class="meeting-card-meta">
+          <span class="tag tag-gray">${m.type}</span>
+          <span style="font-size:12px;color:var(--text3);font-family:var(--mono);">${getAccountName(m.accountId)}</span>
+          ${(m.tags||[]).map(tagHtml).join('')}
+        </div>
+        <div class="meeting-card-preview">${(m.notes||m.summary||'').slice(0,140)}...</div>
+      </div>`).join('')}`;
+}
+
+function filterByTag(tag) {
+  activeTagFilter = activeTagFilter === tag ? null : tag;
+  renderTags();
+}
+
+// ─── END NEW FUNCTIONS ────────────────────────────────────────────────────────
+
+function exportData() {
+  const data = {
+    exported: new Date().toISOString(),
+    accounts: load('accounts'),
+    meetings: load('meetings'),
+    tasks: load('tasks'),
+    opportunities: load('opps'),
+    enablement: load('enablement')
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `territory-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Data exported');
+}
+
+// close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// keyboard shortcut: Escape closes modals
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open'));
+    closeDetailPanel();
+  }
+});
+
+
+// ─── LOAD PENDING NT MEETINGS FROM CLOUD SYNC ─────────────────────────────────
+// The scheduled Netlify function stores processed meetings in Blob Storage.
+// This pulls them into NT_MEETINGS so the Notetaker Sync view shows fresh data.
+async function loadPendingNtMeetings() {
+  if (!IS_NETLIFY) return;
+  try {
+    const r = await fetch('/api/data?key=pending_meetings');
+    const pending = await r.json();
+    if (!pending || !Array.isArray(pending) || pending.length === 0) return;
+
+    // Merge cloud pending meetings with hardcoded NT_MEETINGS
+    const existingIds = new Set(NT_MEETINGS.map(m => m.id));
+    let added = 0;
+    for (const m of pending) {
+      if (!existingIds.has(m.id)) {
+        NT_MEETINGS.unshift(m);
+        added++;
+      }
+    }
+    if (added > 0) {
+      // Re-render notetaker view if it's active
+      const ntView = document.getElementById('view-notetaker');
+      if (ntView && ntView.classList.contains('active')) renderNotetaker();
+      renderToday();
+      toast(`${added} new meeting${added !== 1 ? 's' : ''} from Notetaker`);
+    }
+
+    // Update subtitle with sync time
+    const logR = await fetch('/api/data?key=sync_log');
+    const log = await logR.json();
+    if (log && log.last_sync) {
+      const d = new Date(log.last_sync);
+      const sub = document.getElementById('nt-subtitle');
+      if (sub) sub.textContent = `Last synced: ${d.toLocaleDateString('en-AU', {day:'numeric',month:'short'})} at ${d.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'})} · ${log.pending_count || 0} pending`;
+    }
+  } catch (e) { /* silent fail */ }
+}
+// ─── END CLOUD SYNC ───────────────────────────────────────────────────────────
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+// Hydrate from cloud if needed, then seed + render
+async function init() {
+  await hydrateFromCloud();
+  seedData();
+// Pre-mark all seeded Notetaker meetings as already imported
+const _preImported = [
+  '39de5da3-7669-4630-80db-5196d5017b54', // Chad & Ollie sync - Betmakers
+  '66cfeae2-290a-4800-9bfa-4d1055a407b1', // Aust Ballet renewal
+  '133d7ff9-6209-4420-82a8-47403f521905', // Crewe Sharp CRM check-in
+  '2df8c4db-aaa5-4b22-8377-16c1bd8b3d26', // Luxe Care commercials
+  'a1681c19-a657-4d37-ba3a-b372fd86b3d5', // DMSI demo
+  '2998a2b4-0908-4fa2-b0bf-57c535332d04', // Ambition Health demo
+  'c43ae504-3a38-4b97-a110-19097a71f305', // Basketball Victoria
+  '8f5051b9-19c1-4751-b40e-0f605b338345', // Montu sync
+];
+const _existing = JSON.parse(localStorage.getItem('nt_imported_ids') || '[]');
+const _merged = [...new Set([..._existing, ..._preImported])];
+localStorage.setItem('nt_imported_ids', JSON.stringify(_merged));
+  renderToday();
+  loadPendingNtMeetings();
+}
+init();
+
+</script>
+</body>
+</html>
