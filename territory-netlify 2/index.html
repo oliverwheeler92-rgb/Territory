@@ -1020,6 +1020,69 @@ body {
 
 /* ── SCRATCH PAD on Today ── */
 .note-area:focus { border-color: var(--accent); background: var(--surface); }
+
+/* ── OUTREACH / GMAIL ── */
+.gmail-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.gmail-banner-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.gmail-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--border2); flex-shrink: 0;
+}
+.gmail-dot.on { background: var(--green); }
+.gmail-dot.warn { background: var(--amber); }
+.gmail-email { font-family: var(--mono); font-size: 12px; color: var(--text); }
+.gmail-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.gmail-actions { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+.outreach-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color .12s;
+}
+.outreach-card:hover { border-color: var(--border2); }
+.outreach-card + .outreach-card { margin-top: 8px; }
+.outreach-card.needs-reply { border-color: #F1D4A0; background: #FFFBF3; }
+.outreach-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+.outreach-subject { font-size: 14px; font-weight: 500; }
+.outreach-date { font-family: var(--mono); font-size: 11px; color: var(--text3); white-space: nowrap; }
+.outreach-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.outreach-preview { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.dir-sent { background: var(--accent-bg); color: var(--accent); }
+.dir-received { background: var(--teal-bg); color: var(--teal); }
+.dir-logged { background: var(--purple-bg); color: var(--purple); }
+.stale-card {
+  background: var(--surface);
+  border: 1px dashed var(--border2);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.stale-card + .stale-card { margin-top: 8px; }
+.email-body {
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  color: var(--text);
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 14px 16px;
+  max-height: 320px;
+  overflow-y: auto;
+}
 </style>
 </head>
 <body>
@@ -1040,33 +1103,37 @@ body {
   <!-- SIDEBAR -->
   <div class="sidebar">
     <div class="nav-section-label">Main</div>
-    <div class="nav-item active" onclick="showView('today', this)">
+    <div class="nav-item active" data-view="today" onclick="showView('today', this)">
       <span class="nav-icon">☀️</span> Today
     </div>
-    <div class="nav-item" onclick="showView('accounts', this)">
+    <div class="nav-item" data-view="accounts" onclick="showView('accounts', this)">
       <span class="nav-icon">🏢</span> Accounts
       <span class="nav-badge" id="badge-accounts">0</span>
     </div>
-    <div class="nav-item" onclick="showView('meetings', this)">
+    <div class="nav-item" data-view="meetings" onclick="showView('meetings', this)">
       <span class="nav-icon">📝</span> Meeting Notes
       <span class="nav-badge" id="badge-meetings">0</span>
     </div>
-    <div class="nav-item" onclick="showView('pipeline', this)">
+    <div class="nav-item" data-view="outreach" onclick="showView('outreach', this)">
+      <span class="nav-icon">✉️</span> Outreach
+      <span class="nav-badge" id="badge-outreach">0</span>
+    </div>
+    <div class="nav-item" data-view="pipeline" onclick="showView('pipeline', this)">
       <span class="nav-icon">💰</span> Pipeline
       <span class="nav-badge" id="badge-pipeline">0</span>
     </div>
     <div class="nav-section-label">Resources</div>
-    <div class="nav-item" onclick="showView('enablement', this)">
+    <div class="nav-item" data-view="enablement" onclick="showView('enablement', this)">
       <span class="nav-icon">📚</span> Enablement
       <span class="nav-badge" id="badge-enablement">0</span>
     </div>
-    <div class="nav-item" onclick="showView('notetaker', this)">
+    <div class="nav-item" data-view="notetaker" onclick="showView('notetaker', this)">
       <span class="nav-icon">🎙️</span> Notetaker Sync
     </div>
-    <div class="nav-item" onclick="showView('tags', this)">
+    <div class="nav-item" data-view="tags" onclick="showView('tags', this)">
       <span class="nav-icon">🏷️</span> Tags
     </div>
-    <div class="nav-item" onclick="showView('scratchpad', this)">
+    <div class="nav-item" data-view="scratchpad" onclick="showView('scratchpad', this)">
       <span class="nav-icon">📋</span> Scratch pad
     </div>
   </div>
@@ -1083,6 +1150,7 @@ body {
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-sm" onclick="openNewTask()">+ Task</button>
+          <button class="btn btn-sm" onclick="openComposeEmail()">+ Email</button>
           <button class="btn btn-sm btn-primary" onclick="openNewMeeting()">+ Meeting note</button>
         </div>
       </div>
@@ -1104,7 +1172,7 @@ body {
           <div class="card">
             <div class="block-title" style="display:flex;justify-content:space-between;align-items:center;">
               Quick capture
-              <button class="btn btn-ghost btn-sm" onclick="showView('scratchpad', document.querySelector('.nav-item:nth-child(10)'))" style="font-size:10px;color:var(--text3);font-family:var(--mono);">view all notes ↗</button>
+              <button class="btn btn-ghost btn-sm" onclick="showView('scratchpad', document.querySelector('[data-view=scratchpad]'))" style="font-size:10px;color:var(--text3);font-family:var(--mono);">view all notes ↗</button>
             </div>
             <textarea class="note-area" id="today-notes" placeholder="Jot anything here — thoughts, quick captures, things to process later..." rows="4"></textarea>
             <button class="btn btn-sm" style="margin-top:8px;" onclick="saveTodayCapture()">Save to scratch pad</button>
@@ -1112,6 +1180,10 @@ body {
         </div>
 
         <div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="block-title">Needs a reply</div>
+            <div id="today-needs-reply"></div>
+          </div>
           <div class="card" style="margin-bottom:14px;">
             <div class="block-title">Recent meetings</div>
             <div id="today-recent-meetings"></div>
@@ -1153,6 +1225,7 @@ body {
               <th>ARR</th>
               <th>Renewal</th>
               <th>Last meeting</th>
+              <th>Last email</th>
             </tr>
           </thead>
           <tbody id="accounts-tbody"></tbody>
@@ -1181,12 +1254,38 @@ body {
       <div class="meetings-list" id="meetings-list"></div>
     </div>
 
+    <!-- OUTREACH -->
+    <div id="view-outreach" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Outreach</div>
+          <div class="view-subtitle" id="outreach-subtitle">Gmail activity against your accounts</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" onclick="openLogOutreach()">+ Log activity</button>
+          <button class="btn btn-sm btn-primary" onclick="openComposeEmail()">+ Compose</button>
+        </div>
+      </div>
+      <div class="gmail-banner" id="gmail-banner"></div>
+      <div class="stat-row" id="outreach-stats" style="margin-bottom:18px;"></div>
+      <div class="filter-row">
+        <input type="text" class="search-input" placeholder="Search emails..." id="outreach-search" oninput="renderOutreach()">
+        <div class="filter-pill active" onclick="setOutreachFilter('all', this)">All</div>
+        <div class="filter-pill" onclick="setOutreachFilter('needs-reply', this)">Needs reply</div>
+        <div class="filter-pill" onclick="setOutreachFilter('sent', this)">Sent</div>
+        <div class="filter-pill" onclick="setOutreachFilter('received', this)">Received</div>
+        <div class="filter-pill" onclick="setOutreachFilter('unmatched', this)">Unmatched</div>
+        <div class="filter-pill" onclick="setOutreachFilter('stale', this)">Stale accounts</div>
+      </div>
+      <div id="outreach-list"></div>
+    </div>
+
     <!-- PIPELINE -->
     <div id="view-pipeline" class="view">
       <div class="view-header">
         <div>
           <div class="view-title">Pipeline</div>
-          <div class="view-subtitle" id="pipeline-subtitle">Q1 · APJ</div>
+          <div class="view-subtitle" id="pipeline-subtitle">Q3 · APJ</div>
         </div>
         <button class="btn btn-primary" onclick="openNewOpportunity()">+ Opportunity</button>
       </div>
@@ -1198,7 +1297,7 @@ body {
       <div class="view-header">
         <div>
           <div class="view-title">Notetaker Sync</div>
-          <div class="view-subtitle" id="nt-subtitle">Last synced: 13 Mar 2026 · 16 meetings</div>
+          <div class="view-subtitle" id="nt-subtitle">Connect monday.com Notetaker via Netlify env vars — last 30 days only</div>
         </div>
         <button class="btn btn-primary" onclick="requestNewSync()">↻ Request new sync</button>
       </div>
@@ -1267,6 +1366,7 @@ body {
     <div class="detail-tabs">
       <div class="detail-tab active" onclick="setDetailTab('overview', this)">Overview</div>
       <div class="detail-tab" onclick="setDetailTab('meetings', this)">Meetings</div>
+      <div class="detail-tab" onclick="setDetailTab('outreach', this)">Outreach</div>
       <div class="detail-tab" onclick="setDetailTab('pipeline', this)">Pipeline</div>
     </div>
     <div class="detail-body" id="detail-body"></div>
@@ -1574,14 +1674,92 @@ body {
   </div>
 </div>
 
+<!-- COMPOSE EMAIL MODAL -->
+<div class="modal-overlay" id="compose-modal">
+  <div class="modal" style="width:640px;">
+    <button class="modal-close" onclick="closeModal('compose-modal')">×</button>
+    <div class="modal-title" id="compose-title">New email</div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Account</label>
+        <select class="field-select" id="c-account" onchange="onComposeAccountChange()"></select>
+      </div>
+      <div class="field">
+        <label class="field-label">To</label>
+        <select class="field-select" id="c-to"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Subject</label>
+      <input type="text" class="field-input" id="c-subject" placeholder="Subject">
+    </div>
+    <div class="field">
+      <label class="field-label">Message</label>
+      <textarea class="field-textarea" id="c-body" placeholder="Write the email…" style="min-height:180px;"></textarea>
+    </div>
+    <div id="compose-hint" style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:8px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+      <button class="btn" onclick="closeModal('compose-modal')">Cancel</button>
+      <button class="btn btn-primary" id="compose-send-btn" onclick="sendComposedEmail()">Send via Gmail</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOG OUTREACH MODAL -->
+<div class="modal-overlay" id="log-outreach-modal">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" onclick="closeModal('log-outreach-modal')">×</button>
+    <div class="modal-title">Log outreach</div>
+    <div class="field">
+      <label class="field-label">Account</label>
+      <select class="field-select" id="l-account"></select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Type</label>
+        <select class="field-select" id="l-type">
+          <option>Email</option>
+          <option>Call</option>
+          <option>LinkedIn</option>
+          <option>In-person</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">Date</label>
+        <input type="date" class="field-input" id="l-date">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Summary</label>
+      <input type="text" class="field-input" id="l-subject" placeholder="e.g. Followed up on WorkCanvas proposal">
+    </div>
+    <div class="field">
+      <label class="field-label">Notes</label>
+      <textarea class="field-textarea" id="l-notes" placeholder="What was said, what happens next…" style="min-height:90px;"></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+      <button class="btn" onclick="closeModal('log-outreach-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLoggedOutreach()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL DETAIL MODAL -->
+<div class="modal-overlay" id="email-detail-modal">
+  <div class="modal" style="width:680px;">
+    <button class="modal-close" onclick="closeModal('email-detail-modal')">×</button>
+    <div id="email-detail-content"></div>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script>
 
 // ─── STORAGE ───────────────────────────────────────────────────────────────
-const KEYS = { accounts:'tw_accounts', meetings:'tw_meetings', tasks:'tw_tasks', opps:'tw_opps', enablement:'tw_enablement', todayNotes:'tw_today_notes' };
-const IS_NETLIFY = window.location.protocol !== 'file:';
+const KEYS = { accounts:'tw_accounts', meetings:'tw_meetings', tasks:'tw_tasks', opps:'tw_opps', enablement:'tw_enablement', todayNotes:'tw_today_notes', outreach:'tw_outreach' };
+const IS_NETLIFY = location.protocol !== 'file:' && !['localhost', '127.0.0.1'].includes(location.hostname);
 
 // Primary store: localStorage (instant)
 // Cloud sync: Netlify Blobs (background, on every save)
@@ -1636,73 +1814,100 @@ async function hydrateFromCloud() {
 }
 
 // ─── SEED DATA ─────────────────────────────────────────────────────────────
+// Snapshot for the last ~30 days (19 Jul – 19 Aug 2026). Older March history removed.
+const SEED_VERSION = '2026-08-19';
+
+function clearAppData() {
+  Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+  localStorage.removeItem('nt_imported_ids');
+  localStorage.removeItem('tw_scratchpad');
+}
+
+function migrateSeedIfNeeded() {
+  if (localStorage.getItem('tw_seed_version') === SEED_VERSION) return false;
+  clearAppData();
+  localStorage.setItem('tw_seed_version', SEED_VERSION);
+  return true;
+}
+
 function seedData() {
   if (load('accounts').length > 0) return;
 
   const accounts = [
-    { id: uid(), name: 'Betmakers', contacts: [{ name: 'Chad Jones', email: 'chad.jones@betmakers.com', role: 'Champion' }, { name: 'Adriana Piva', email: 'adriana.piva@betmakers.com', role: 'Stakeholder' }], industry: 'Technology', stage: 'Active', tier: 'Tier 1', arr: 56000, renewal: '2025-12-01', notes: 'WorkCanvas evaluation in progress — Chad trialling for process mapping and whiteboarding (replacing Miro/Jira). Tiered pricing proposal due early next week (25/50/100% seats). Licensing overage (~8 seats) also to resolve before renewal.' },
-    { id: uid(), name: 'The Australian Ballet', contacts: [{ name: 'Damien Calvert', email: 'damienc@australianballet.com.au', role: 'Primary contact' }], industry: 'Sport & Entertainment', stage: 'At-risk', tier: 'Tier 1', arr: 42000, renewal: '2026-03-13', notes: 'Renewal urgent. Expecting to downscale from ~120 to ~100 seats. Staying on Enterprise/Guardian for SSO. Renewal extension requested past 13th. Overlay Solutions (Zirka) is their 3rd party consultant.' },
-    { id: uid(), name: 'Crewe Sharp', contacts: [{ name: 'Samantha Jeffrey', email: 'samantha.jeffrey@crewesharp.com.au', role: 'Champion' }, { name: 'Kayla Rowe', email: 'kayla.rowe@crewesharp.com.au', role: 'User' }], industry: 'Professional Services', stage: 'Active', tier: 'Tier 1', arr: 22000, renewal: '2025-07-01', notes: 'CRM pivot underway — moving ~70-80 WM seats to CRM (~110 total). AI add-ons (Notetaker, monday Vibe) add ~5-6k/qtr. Director meeting being arranged with Trevor + CEO. Adaptive Pace (Jane) is implementation partner.' },
-    { id: uid(), name: 'Luxe Care', contacts: [{ name: 'Graham', email: 'graham@luxecare.com.au', role: 'Champion' }, { name: 'Olivia', email: 'olivia@luxecare.com.au', role: 'Ops' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 1', arr: 19500, renewal: '2025-10-15', notes: 'CRM proposal with board. Board meeting Friday — Graham to provide feedback following week. Suzanne (owner/ops) comfortable with proposal. Follow-up booked Monday 1:30. GACO (Elijah, Tom) are the implementation partner.' },
-    { id: uid(), name: 'DMSI', contacts: [{ name: 'Greg Gill', email: 'ggill@sterland.com.au', role: 'Champion' }, { name: 'Gary Lazaro', email: 'glazaro@dmsi.com', role: 'Stakeholder' }, { name: 'J. Plucknett', email: 'jplucknett@dmsi.com', role: 'Stakeholder' }], industry: 'Technology', stage: 'Active', tier: 'Tier 1', arr: 0, renewal: '', notes: 'End-to-end platform demo completed — "ticks all the boxes". Focus: efficiency + scaling deliveries from 2 to 3/month. Platform decision end of Q2. US stakeholder (Jared) to review recording. Follow-up Tuesday 2pm Brisbane.' },
-    { id: uid(), name: 'Kieser', contacts: [{ name: 'Carol Boughey', email: 'carol.boughey@kieser.com.au', role: 'Champion' }, { name: 'Jen McPherson', email: 'jen.mcpherson@kieser.com.au', role: 'User' }, { name: 'Jessica Falduto', email: 'jessica.falduto@kieser.com.au', role: 'User' }, { name: 'Joshua Stewart', email: 'joshua.stewart@kieser.com.au', role: 'User' }, { name: 'Jeremy Smith', email: 'jeremy.smith@kieser.com.au', role: 'Stakeholder' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 1', arr: 0, renewal: '', notes: 'CRM discussion + workshop sessions. Multiple contacts across team. Heavy discovery phase.' },
-    { id: uid(), name: 'Apiam Animal Health', contacts: [{ name: 'Matt', email: 'matt@apiam.com.au', role: 'Champion' }, { name: 'Duncan Runciman', email: 'duncan.runciman@apiam.com.au', role: 'Stakeholder' }, { name: 'Morgan Todd', email: 'morgan.todd@apiam.com.au', role: 'Stakeholder' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Multiple demo and commercial sessions. WorkPerfect (Sha, Kunaal) are involved as partner. Active evaluation.' },
-    { id: uid(), name: 'Basketball Victoria', contacts: [{ name: 'Arunn S', email: 'arunn.s@basketballvictoria.com.au', role: 'Digital Product Manager' }, { name: 'Brent Sproule', email: 'brent.sproule@basketballvictoria.com.au', role: 'Stakeholder' }, { name: 'Chantal Cox', email: 'chantal.cox@basketballvictoria.com.au', role: 'Stakeholder' }], industry: 'Sport & Entertainment', stage: 'Active', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Reporting and automation improvements needed. Currently using monday as a "Ferrari like a Mazda". Follow-up session on reporting/workload views. Also exploring CRM for sporting orgs.' },
-    { id: uid(), name: 'Montu', contacts: [{ name: 'Joanne K', email: 'joanne.k@montu.com.au', role: 'Marketing ops' }, { name: 'Kate O', email: 'kate.o@montu.com.au', role: 'Stakeholder' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Marketing team. Key stakeholder is Fiona Mancini (resistant to $30k/yr Enterprise). Need partner health check. Standard license blocking key features. Business case for Enterprise in progress.' },
-    { id: uid(), name: 'Ambition Health Group', contacts: [{ name: 'Divyesh', email: 'divyesh@ambitionhealthgroup.au', role: 'Champion' }, { name: 'Suzette', email: 'suzette@ambitionhealthgroup.au', role: 'Ops' }, { name: 'Prachi', email: 'prachi@ambitionhealthgroup.au', role: 'User' }], industry: 'Healthcare', stage: 'Prospect', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Shift intake + rostering demo done. Internal team meeting before Friday to decide. Oliver to send trial link and confirm implementation timeline (~1 month). Nurse4U contacts also in meetings (Ekta, Preet).' },
-    { id: uid(), name: 'Maximus', contacts: [{ name: 'Lani Swanton', email: 'lani.swanton@maximus.com.au', role: 'Champion' }, { name: 'Tiffany Nicholson', email: 'tiffany.nicholson@maximus.com.au', role: 'Stakeholder' }, { name: 'Natalie Braid', email: 'natalie.braid@maximus.com.au', role: 'Stakeholder' }], industry: 'Professional Services', stage: 'Active', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Closing deal in progress. GRO3 (Stewart Bairstow) involved as partner.' },
-    { id: uid(), name: 'Melbourne Cricket Club', contacts: [{ name: 'Sarah Adams', email: 'sarahad@mcc.org.au', role: 'Champion' }, { name: 'Kathryn R', email: 'kathrynr@mcc.org.au', role: 'Stakeholder' }], industry: 'Sport & Entertainment', stage: 'Active', tier: 'Tier 2', arr: 31000, renewal: '2025-11-01', notes: 'Commercial sync done. Expansion whitespace in events and facilities management.' },
-    { id: uid(), name: 'MHFA', contacts: [{ name: 'Emma K', email: 'emmak@mhfa.com.au', role: 'Champion' }, { name: 'Georgia B', email: 'georgiab@mhfa.com.au', role: 'Stakeholder' }, { name: 'Sunao', email: 'sunao@mhfa.com.au', role: 'Stakeholder' }], industry: 'Non-profit', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Discovery + demo sessions. Mental Health First Aid Australia.' },
-    { id: uid(), name: 'TCHG', contacts: [{ name: 'Andre', email: 'andre@tchg.com.au', role: 'Champion' }, { name: 'Nat', email: 'nat@tchg.com.au', role: 'Stakeholder' }, { name: 'Joe', email: 'joe@tchg.com.au', role: 'Stakeholder' }], industry: 'Other', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Commercial discussion held. Multiple stakeholders. Evaluation in progress.' },
-    { id: uid(), name: 'BFT (Body Fit Training)', contacts: [{ name: 'Jack', email: 'jack@bodyfittraining.com', role: 'Champion' }], industry: 'Hospitality', stage: 'Active', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Renewal sync + workshop completed. Fruition Services (Nikki) involved as partner.' },
-    { id: uid(), name: 'RACGP', contacts: [{ name: 'Paul Rivers', email: 'paul.rivers@racgp.org.au', role: 'Champion' }], industry: 'Healthcare', stage: 'Prospect', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Sync call done. Royal Australian College of General Practitioners. High-value prospect.' },
-    { id: uid(), name: 'Compass Education', contacts: [{ name: 'M. Toohey', email: 'mtoohey@griddle.education', role: 'Champion' }], industry: 'Education', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Sync call. Griddle Education email — likely Compass Education.' },
-    { id: uid(), name: 'Camberwell Girls Grammar', contacts: [{ name: 'G. Bennett', email: 'bennettg@cggs.vic.edu.au', role: 'Champion' }, { name: 'A. Morris', email: 'morrisa@cggs.vic.edu.au', role: 'Stakeholder' }], industry: 'Education', stage: 'Active', tier: 'Tier 3', arr: 8500, renewal: '2026-01-31', notes: 'Existing customer. Small team, well-adopted. Expansion potential across departments.' },
-    { id: uid(), name: 'Australian Athletics', contacts: [{ name: 'Chris Boghani', email: 'chris.boghani@athletics.org.au', role: 'Champion' }, { name: 'Chris Brophy', email: 'chris.brophy@athletics.org.au', role: 'Stakeholder' }], industry: 'Sport & Entertainment', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Intro meeting held.' },
-    { id: uid(), name: 'The Y (Katerina)', contacts: [{ name: 'Katerina Brejcha', email: 'katerina.brejcha@the-y.org.au', role: 'Champion' }], industry: 'Non-profit', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Quick sync. The Y (YMCA) — non-profit sector.' },
-    { id: uid(), name: 'PMG Group', contacts: [{ name: 'Nicky', email: 'nicky@pmggroup.com.au', role: 'Champion' }], industry: 'Professional Services', stage: 'Prospect', tier: 'Tier 3', arr: 0, renewal: '', notes: 'Sync call completed.' },
-    { id: uid(), name: 'DKO Architecture', contacts: [{ name: 'Rupert Reed', email: 'rupert@dko.com.au', role: 'Champion' }], industry: 'Architecture', stage: 'Active', tier: 'Tier 1', arr: 28000, renewal: '2025-09-30', notes: 'Re-engagement in progress. BD dashboard workshop on the table. Team grown from 6 to 11. Currently using Trello alongside monday.com.' },
-    { id: uid(), name: 'Keypath Education', contacts: [{ name: 'Tom Nguyen', email: 't.nguyen@keypath.com', role: 'Champion' }], industry: 'Education', stage: 'Prospect', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Big Brain signal. Strong engagement indicators from webinar. First outreach in progress.' },
-    { id: uid(), name: 'Bounce', contacts: [{ name: 'Michelle Park', email: 'm.park@bounce.com.au', role: 'Champion' }], industry: 'Hospitality', stage: 'Active', tier: 'Tier 2', arr: 18000, renewal: '2025-08-30', notes: 'Seat overage discussion. Growing team — could be expansion opportunity.' },
+    { id: uid(), name: 'Betmakers', contacts: [{ name: 'Chad Jones', email: 'chad.jones@betmakers.com', role: 'Champion' }, { name: 'Adriana Piva', email: 'adriana.piva@betmakers.com', role: 'Stakeholder' }], industry: 'Technology', stage: 'Active', tier: 'Tier 1', arr: 56000, renewal: '2026-12-01', notes: 'WorkCanvas tiered proposal accepted at 25% seats. Product specialist session completed mid-July. Chad wants rollout plan for remaining seats in Q4. Licensing overage (~8 seats) still open before renewal.' },
+    { id: uid(), name: 'The Australian Ballet', contacts: [{ name: 'Damien Calvert', email: 'damienc@australianballet.com.au', role: 'Primary contact' }], industry: 'Sport & Entertainment', stage: 'Active', tier: 'Tier 1', arr: 38500, renewal: '2027-03-13', notes: 'FY26 renewal closed at ~100 seats on Enterprise/Guardian. Overlay Solutions (Zirka) engaged. Next: Sidekick enablement for production ops and Q3 expansion check-in.' },
+    { id: uid(), name: 'Crewe Sharp', contacts: [{ name: 'Samantha Jeffrey', email: 'samantha.jeffrey@crewesharp.com.au', role: 'Champion' }, { name: 'Kayla Rowe', email: 'kayla.rowe@crewesharp.com.au', role: 'User' }], industry: 'Professional Services', stage: 'Active', tier: 'Tier 1', arr: 48000, renewal: '2026-07-01', notes: 'WM→CRM pivot live (~110 CRM seats). AI add-ons live. Director session done. Adaptive Pace finishing enablement — Sam wants usage report before next invoice.' },
+    { id: uid(), name: 'Luxe Care', contacts: [{ name: 'Graham', email: 'graham@luxecare.com.au', role: 'Champion' }, { name: 'Olivia', email: 'olivia@luxecare.com.au', role: 'Ops' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 1', arr: 12000, renewal: '2027-05-01', notes: 'Board approved 10-seat CRM. GACO implementing — go-live targeted late August. Graham checking training schedule this week.' },
+    { id: uid(), name: 'DMSI', contacts: [{ name: 'Greg Gill', email: 'ggill@sterland.com.au', role: 'Champion' }, { name: 'Gary Lazaro', email: 'glazaro@dmsi.com', role: 'Stakeholder' }, { name: 'J. Plucknett', email: 'jplucknett@dmsi.com', role: 'Stakeholder' }], industry: 'Technology', stage: 'Active', tier: 'Tier 1', arr: 0, renewal: '', notes: 'US stakeholder Jared reviewed demo recording. Commercials in flight for platform decision this quarter. Goal still deliveries 2→3/month.' },
+    { id: uid(), name: 'Kieser', contacts: [{ name: 'Carol Boughey', email: 'carol.boughey@kieser.com.au', role: 'Champion' }, { name: 'Jen McPherson', email: 'jen.mcpherson@kieser.com.au', role: 'User' }, { name: 'Jeremy Smith', email: 'jeremy.smith@kieser.com.au', role: 'Stakeholder' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 1', arr: 0, renewal: '', notes: 'CRM vs Logic Plus decision leaning monday. Partner scoping call booked. Enterprise required for permissions. Carol wants commercial sketch before end of August.' },
+    { id: uid(), name: 'Apiam Animal Health', contacts: [{ name: 'Matt', email: 'matt@apiam.com.au', role: 'Champion' }, { name: 'Duncan Runciman', email: 'duncan.runciman@apiam.com.au', role: 'Stakeholder' }], industry: 'Healthcare', stage: 'Active', tier: 'Tier 1', arr: 28000, renewal: '2027-03-01', notes: 'MVP live with WorkPerfect. ~30 users. Next: acquisition workflow phase 2 and AI pricing add-on conversation.' },
+    { id: uid(), name: 'Basketball Victoria', contacts: [{ name: 'Arunn S', email: 'arunn.s@basketballvictoria.com.au', role: 'Digital Product Manager' }, { name: 'Brent Sproule', email: 'brent.sproule@basketballvictoria.com.au', role: 'Stakeholder' }], industry: 'Sport & Entertainment', stage: 'Active', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Reporting deep-dive delivered. Arunn building dashboards. Exploring CRM for sporting orgs — follow-up this month.' },
+    { id: uid(), name: 'Montu', contacts: [{ name: 'Joanne K', email: 'joanne.k@montu.com.au', role: 'Marketing ops' }, { name: 'Kate O', email: 'kate.o@montu.com.au', role: 'Stakeholder' }], industry: 'Healthcare', stage: 'At-risk', tier: 'Tier 2', arr: 18000, renewal: '2026-09-30', notes: 'Partner health check done. Fiona still resistant to Enterprise pricing. Business case draft with Joanne — renewal in ~6 weeks, at-risk if stuck on Standard.' },
+    { id: uid(), name: 'Ambition Health Group', contacts: [{ name: 'Divyesh', email: 'divyesh@ambitionhealthgroup.au', role: 'Champion' }, { name: 'Suzette', email: 'suzette@ambitionhealthgroup.au', role: 'Ops' }], industry: 'Healthcare', stage: 'Prospect', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Trial completed. Internal decision slipped — Divyesh wants refreshed commercial + implementation timeline this week.' },
+    { id: uid(), name: 'Maximus', contacts: [{ name: 'Lani Swanton', email: 'lani.swanton@maximus.com.au', role: 'Champion' }, { name: 'Tiffany Nicholson', email: 'tiffany.nicholson@maximus.com.au', role: 'Stakeholder' }], industry: 'Professional Services', stage: 'Active', tier: 'Tier 2', arr: 0, renewal: '', notes: 'Closing with GRO3. Paperwork nearly done — Lani chasing final signature.' },
+    { id: uid(), name: 'Melbourne Cricket Club', contacts: [{ name: 'Sarah Adams', email: 'sarahad@mcc.org.au', role: 'Champion' }, { name: 'Kathryn R', email: 'kathrynr@mcc.org.au', role: 'Stakeholder' }], industry: 'Sport & Entertainment', stage: 'Active', tier: 'Tier 2', arr: 31000, renewal: '2026-11-01', notes: 'CFO reviewed 10-seat CRM option. Waiting on budget cycle feedback. Events/facilities whitespace still open.' },
+    { id: uid(), name: 'MHFA', contacts: [{ name: 'Emma K', email: 'emmak@mhfa.com.au', role: 'Champion' }, { name: 'Georgia B', email: 'georgiab@mhfa.com.au', role: 'Stakeholder' }], industry: 'Non-profit', stage: 'Prospect', tier: 'Tier 2', arr: 0, renewal: '', notes: 'IT (Mitch) reviewing AI pricing. Emma wants a short technical call before September board.' },
+    { id: uid(), name: 'DKO Architecture', contacts: [{ name: 'Rupert Reed', email: 'rupert@dko.com.au', role: 'Champion' }], industry: 'Architecture', stage: 'Active', tier: 'Tier 1', arr: 28000, renewal: '2026-09-30', notes: 'BD dashboard workshop completed. Team still on Trello for pipeline — Rupert wants prototype board live before renewal.' },
+    { id: uid(), name: 'Keypath Education', contacts: [{ name: 'Tom Nguyen', email: 't.nguyen@keypath.com', role: 'Champion' }], industry: 'Education', stage: 'Prospect', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Discovery call held. Mapping student ops stack vs monday.com. Tom circulating internal interest — follow-up discovery this fortnight.' },
+    { id: uid(), name: 'Bounce', contacts: [{ name: 'Michelle Park', email: 'm.park@bounce.com.au', role: 'Champion' }], industry: 'Hospitality', stage: 'Active', tier: 'Tier 2', arr: 18000, renewal: '2026-08-30', notes: 'Seat overage + renewal due end of August. Michelle wants revised quote this week.' },
+    { id: uid(), name: 'Camberwell Girls Grammar', contacts: [{ name: 'G. Bennett', email: 'bennettg@cggs.vic.edu.au', role: 'Champion' }, { name: 'A. Morris', email: 'morrisa@cggs.vic.edu.au', role: 'Stakeholder' }], industry: 'Education', stage: 'Active', tier: 'Tier 3', arr: 8500, renewal: '2027-01-31', notes: 'Sidekick trial underway in marketing. Roadmap session scheduled for late August.' },
+    { id: uid(), name: 'RACGP', contacts: [{ name: 'Paul Rivers', email: 'paul.rivers@racgp.org.au', role: 'Champion' }], industry: 'Healthcare', stage: 'Prospect', tier: 'Tier 1', arr: 0, renewal: '', notes: 'Re-engaged after quiet Q2. Paul open to a use-case workshop for college admin workflows.' },
+    { id: uid(), name: 'BFT (Body Fit Training)', contacts: [{ name: 'Jack', email: 'jack@bodyfittraining.com', role: 'Champion' }], industry: 'Hospitality', stage: 'Active', tier: 'Tier 2', arr: 15000, renewal: '2026-10-15', notes: 'Renewal sync done with Fruition. Looking at franchise rollout playbook.' },
   ];
 
   const meetings = [
-    { id: uid(), title: 'Chad & Ollie sync — WorkCanvas evaluation', accountId: accounts[0].id, oppId: '', date: '2026-03-12', type: 'Discovery', attendees: 'Chad Jones (Betmakers), Oliver Wheeler', notes: 'Chad evaluating WorkCanvas to centralise process mapping, prioritisation, and whiteboarding within monday.com — replacing Miro, Jira, and multiple Monday boards.\n\nPreferred pricing: tiered at 25%, 50%, 100% of existing Monday seats. Initial rollout ~25%.\n\nOliver re-enabled WorkCanvas trial for 14 days. Agreed to sort initial use case first, then deeper session with Monday product specialist (~April).', nextSteps: 'Send tiered WorkCanvas pricing proposal (25/50/100% seats) early next week. Confirm trial limits are time-based vs usage-based.', tags: ['expansion', 'proposal'], source: 'notetaker', notetaker_id: '39de5da3-7669-4630-80db-5196d5017b54', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/39de5da3-7669-4630-80db-5196d5017b54' },
-    { id: uid(), title: 'Aust Ballet & monday.com — Renewal sync', accountId: accounts[1].id, oppId: '', date: '2026-03-10', type: 'Renewal', attendees: 'Damien Calvert, Oliver Wheeler', notes: 'Expecting to downscale from ~120 to ~100 seats (19 users not logged in this year). Staying on Enterprise/Guardian for SSO. Renewal extension requested past 13th. Sidekick stays included. Monday Vibe becomes paid add-on.\n\nOverlay Solutions (Zirka) is their 3rd party consultant — Oliver to engage.', nextSteps: 'Request renewal extension. Send updated quote once Damien confirms seat count. Email AI webinar links. Engage Overlay Solutions (Zirka).', tags: ['renewal', 'urgent'], source: 'notetaker', notetaker_id: '66cfeae2-290a-4800-9bfa-4d1055a407b1', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/66cfeae2-290a-4800-9bfa-4d1055a407b1' },
-    { id: uid(), title: 'Crewe Sharp — CRM migration check-in', accountId: accounts[2].id, oppId: '', date: '2026-03-12', type: 'Follow-up', attendees: 'Samantha Jeffrey, Ollie, Elliott (monday.com)', notes: 'Pivoting ~70-80 WM seats to CRM (~110 total). AI add-ons add ~5-6k/qtr. Director meeting being arranged with Trevor + CEO re: AI roadmap.', nextSteps: 'Send updated pricing comparison (WM vs CRM + AI). Schedule director meeting next week. Catch up with Jane after kickoff to finalise seat count.', tags: ['expansion', 'licensing'], source: 'notetaker', notetaker_id: '133d7ff9-6209-4420-82a8-47403f521905', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/133d7ff9-6209-4420-82a8-47403f521905' },
-    { id: uid(), title: 'Luxe Care — Commercials sync', accountId: accounts[3].id, oppId: '', date: '2026-03-11', type: 'Follow-up', attendees: 'Graham (Luxe Care), Oliver Wheeler, Div', notes: 'Board meeting Friday to review CRM proposal. Suzanne comfortable. Graham will update following week.', nextSteps: 'Follow-up meeting Monday 1:30 with Graham. Send Div contact details.', tags: ['proposal', 'follow-up'], source: 'notetaker', notetaker_id: '2df8c4db-aaa5-4b22-8377-16c1bd8b3d26', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/2df8c4db-aaa5-4b22-8377-16c1bd8b3d26' },
-    { id: uid(), title: 'DMSI <> monday.com — Platform demo', accountId: accounts[4].id, oppId: '', date: '2026-03-09', type: 'Demo', attendees: 'Greg Gill, Gary Lazaro, J. Plucknett, Oliver Wheeler, Elliott, Jacky, Div', notes: 'Full platform demo — connected CRM, projects, support. DMSI said it "ticks all the boxes". Goal: increase deliveries from 2 to 3/month. Platform decision end of Q2. US stakeholder Jared to review recording.', nextSteps: 'Send recording + slides. Book follow-up Tuesday 2pm Brisbane. Greg to align with Jared in US.', tags: ['discovery'], source: 'notetaker', notetaker_id: 'a1681c19-a657-4d37-ba3a-b372fd86b3d5', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/a1681c19-a657-4d37-ba3a-b372fd86b3d5' },
-    { id: uid(), title: 'Ambition Health Group — Shift rostering demo', accountId: accounts[10].id, oppId: '', date: '2026-03-11', type: 'Demo', attendees: 'Divyesh, Suzette, Prachi, Ekta, Preet, Oliver Wheeler', notes: 'Shift intake + rostering demo. Team to hold internal meeting and confirm by Friday.', nextSteps: 'Send trial link. Confirm implementation timeline (~1 month). Await decision by Friday.', tags: ['discovery'], source: 'notetaker', notetaker_id: '2998a2b4-0908-4fa2-b0bf-57c535332d04', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/2998a2b4-0908-4fa2-b0bf-57c535332d04' },
-    { id: uid(), title: 'Basketball Victoria — Platform review sync', accountId: accounts[7].id, oppId: '', date: '2026-03-10', type: 'Follow-up', attendees: 'Arunn S, Brent Sproule, Oliver Wheeler', notes: 'Reporting skewed across active/completed boards. Underusing platform. Follow-up session on reporting deep-dive agreed.', nextSteps: 'Investigate multi-board reporting. Send AI webinar links. Book follow-up Friday.', tags: ['enablement', 'follow-up'], source: 'notetaker', notetaker_id: 'c43ae504-3a38-4b97-a110-19097a71f305', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/c43ae504-3a38-4b97-a110-19097a71f305' },
-    { id: uid(), title: 'Montu — Marketing platform sync', accountId: accounts[8].id, oppId: '', date: '2026-03-12', type: 'Discovery', attendees: 'Joanne K (Montu), Oliver Wheeler', notes: 'Standard license blocking portfolio dashboards. Fiona Mancini dissatisfied. Business case for Enterprise in progress.', nextSteps: 'Introduce to monday partner for health check. Review Enterprise proposals. Send written next steps.', tags: ['expansion', 'at-risk'], source: 'notetaker', notetaker_id: '8f5051b9-19c1-4751-b40e-0f605b338345', notetaker_link: 'https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/8f5051b9-19c1-4751-b40e-0f605b338345' },
-    { id: uid(), title: 'DKO — Initial re-engagement outreach', accountId: accounts[21].id, oppId: '', date: '2026-03-04', type: 'Outreach', attendees: 'Rupert Reed, Oliver Wheeler', notes: 'Cold re-engagement. Rupert receptive. BD team grown from 6 to 11 — needs better tooling.', nextSteps: 'Book discovery call', tags: ['re-engage'] },
+    { id: uid(), title: 'Betmakers — WorkCanvas rollout check-in', accountId: accounts[0].id, oppId: '', date: '2026-08-14', type: 'Follow-up', attendees: 'Chad Jones, Oliver Wheeler', notes: '25% seat rollout tracking well. Chad wants success metrics before expanding to 50%. Overage conversation parked until September.', nextSteps: 'Send usage snapshot + proposed Q4 expansion path.', tags: ['expansion', 'follow-up'] },
+    { id: uid(), title: 'Australian Ballet — post-renewal enablement', accountId: accounts[1].id, oppId: '', date: '2026-08-12', type: 'QBR', attendees: 'Damien Calvert, Oliver Wheeler', notes: 'Renewal settled. Damien wants Sidekick agents for show-week ops. Zirka coordinating training dates.', nextSteps: 'Send Sidekick enablement pack and book 45-min ops session.', tags: ['enablement', 'renewal'] },
+    { id: uid(), title: 'Crewe Sharp — CRM usage review', accountId: accounts[2].id, oppId: '', date: '2026-08-11', type: 'Follow-up', attendees: 'Samantha Jeffrey, Oliver Wheeler', notes: 'CRM adoption strong. Sam wants invoice clarity on AI add-ons and a short director update on ROI.', nextSteps: 'Send AI usage report + invoice breakdown.', tags: ['expansion', 'licensing'] },
+    { id: uid(), title: 'Luxe Care — implementation standup', accountId: accounts[3].id, oppId: '', date: '2026-08-13', type: 'Workshop', attendees: 'Graham, Olivia, GACO, Oliver Wheeler', notes: 'Go-live late August. Training cohorts locked. Olivia owning admin checklist.', nextSteps: 'Confirm go-live date and send training agenda.', tags: ['follow-up'] },
+    { id: uid(), title: 'DMSI — commercial alignment', accountId: accounts[4].id, oppId: '', date: '2026-08-07', type: 'Follow-up', attendees: 'Greg Gill, Gary Lazaro, Oliver Wheeler', notes: 'Jared signed off on platform fit. Negotiating seats + support package. Decision target end of August.', nextSteps: 'Send revised commercial pack and hold Friday check-in.', tags: ['proposal', 'discovery'] },
+    { id: uid(), title: 'Kieser — partner scoping', accountId: accounts[5].id, oppId: '', date: '2026-08-06', type: 'Discovery', attendees: 'Carol Boughey, Jen McPherson, partner, Oliver Wheeler', notes: 'Scoped case management + referrer workflows. Enterprise required. Carol to socialise commercial sketch internally.', nextSteps: 'Send Enterprise commercial sketch by Friday.', tags: ['discovery', 'proposal'] },
+    { id: uid(), title: 'DKO — BD dashboard workshop', accountId: accounts[13].id, oppId: '', date: '2026-08-05', type: 'Workshop', attendees: 'Rupert Reed, Oliver Wheeler', notes: 'Built prototype pipeline board. Rupert wants it live before renewal. Trello still in parallel for 2 weeks.', nextSteps: 'Share board template + book 30-min follow-up after first week of use.', tags: ['expansion', 'enablement'] },
+    { id: uid(), title: 'Keypath — discovery', accountId: accounts[14].id, oppId: '', date: '2026-08-04', type: 'Discovery', attendees: 'Tom Nguyen, Oliver Wheeler', notes: 'Mapped student ops pain points. Strong interest in Work Management + CRM later. Tom circulating to stakeholders.', nextSteps: 'Send discovery summary and propose multi-stakeholder session.', tags: ['discovery'] },
+    { id: uid(), title: 'Montu — Enterprise business case review', accountId: accounts[8].id, oppId: '', date: '2026-07-30', type: 'Follow-up', attendees: 'Joanne K, Kate O, Oliver Wheeler', notes: 'Partner health check findings shared. Fiona still price-sensitive. Draft business case needs time-saved proof points.', nextSteps: 'Tighten ROI slide and request 20 mins with Fiona.', tags: ['at-risk', 'proposal'] },
+    { id: uid(), title: 'Bounce — renewal + overage', accountId: accounts[15].id, oppId: '', date: '2026-07-28', type: 'Renewal', attendees: 'Michelle Park, Oliver Wheeler', notes: 'Renewal 30 Aug. Seat overage confirmed. Michelle wants clean quote covering growth.', nextSteps: 'Send revised renewal quote this week.', tags: ['renewal', 'overage', 'urgent'] },
+    { id: uid(), title: 'Ambition Health — trial wrap-up', accountId: accounts[9].id, oppId: '', date: '2026-07-24', type: 'Demo', attendees: 'Divyesh, Suzette, Oliver Wheeler', notes: 'Trial positive but decision slipped. Needs refreshed commercial and 4-week implementation plan.', nextSteps: 'Send commercial refresh + timeline.', tags: ['proposal', 'follow-up'] },
+    { id: uid(), title: 'MCC — CFO feedback sync', accountId: accounts[11].id, oppId: '', date: '2026-07-22', type: 'Follow-up', attendees: 'Sarah Adams, Kathryn R, Oliver Wheeler', notes: '10-seat option preferred. Budget cycle still open. Events whitespace parked until CRM decision.', nextSteps: 'Nudge for CFO update mid-August.', tags: ['proposal', 'follow-up'] },
   ];
 
   const tasks = [
-    { id: uid(), title: 'Send tiered WorkCanvas pricing proposal to Chad (25/50/100% seats)', accountId: accounts[0].id, priority: 'High', due: '2026-03-16', done: false },
-    { id: uid(), title: 'Confirm WorkCanvas trial limits are time-based — update Chad', accountId: accounts[0].id, priority: 'High', due: '2026-03-14', done: false },
-    { id: uid(), title: 'Keep extending WorkCanvas trial for Betmakers', accountId: accounts[0].id, priority: 'Medium', due: '', done: false },
-    { id: uid(), title: 'Request renewal extension for Australian Ballet past 13th', accountId: accounts[1].id, priority: 'High', due: '2026-03-13', done: false },
-    { id: uid(), title: 'Send Australian Ballet updated renewal quote (once seat count confirmed)', accountId: accounts[1].id, priority: 'High', due: '2026-03-20', done: false },
-    { id: uid(), title: 'Send Crewe Sharp WM vs CRM pricing comparison', accountId: accounts[2].id, priority: 'High', due: '2026-03-15', done: false },
-    { id: uid(), title: 'Follow-up with Graham (Luxe Care) Monday 1:30', accountId: accounts[3].id, priority: 'High', due: '2026-03-16', done: false },
-    { id: uid(), title: 'Send DMSI recording + slides from demo', accountId: accounts[4].id, priority: 'High', due: '2026-03-14', done: false },
-    { id: uid(), title: 'Book DMSI follow-up Tuesday 2pm Brisbane', accountId: accounts[4].id, priority: 'High', due: '2026-03-14', done: false },
-    { id: uid(), title: 'Send Ambition Health Group trial link', accountId: accounts[10].id, priority: 'High', due: '2026-03-14', done: false },
-    { id: uid(), title: 'Follow up Rupert Reed (DKO) — confirm BD workshop date', accountId: accounts[21].id, priority: 'Medium', due: '2026-03-15', done: false },
-    { id: uid(), title: 'Prep Keypath Education outreach sequence', accountId: accounts[22].id, priority: 'Medium', due: '2026-03-18', done: false },
+    { id: uid(), title: 'Send Betmakers WorkCanvas usage snapshot + Q4 expansion path', accountId: accounts[0].id, priority: 'High', due: '2026-08-20', done: false },
+    { id: uid(), title: 'Send Australian Ballet Sidekick enablement pack', accountId: accounts[1].id, priority: 'Medium', due: '2026-08-21', done: false },
+    { id: uid(), title: 'Send Crewe Sharp AI usage report + invoice breakdown', accountId: accounts[2].id, priority: 'High', due: '2026-08-20', done: false },
+    { id: uid(), title: 'Confirm Luxe Care go-live date + training agenda', accountId: accounts[3].id, priority: 'High', due: '2026-08-19', done: false },
+    { id: uid(), title: 'Send DMSI revised commercial pack', accountId: accounts[4].id, priority: 'High', due: '2026-08-21', done: false },
+    { id: uid(), title: 'Send Kieser Enterprise commercial sketch', accountId: accounts[5].id, priority: 'High', due: '2026-08-22', done: false },
+    { id: uid(), title: 'Send Bounce revised renewal quote (overage included)', accountId: accounts[15].id, priority: 'High', due: '2026-08-20', done: false },
+    { id: uid(), title: 'Tighten Montu ROI slide and request Fiona time', accountId: accounts[8].id, priority: 'High', due: '2026-08-22', done: false },
+    { id: uid(), title: 'Send Ambition Health commercial refresh + timeline', accountId: accounts[9].id, priority: 'Medium', due: '2026-08-21', done: false },
+    { id: uid(), title: 'Share DKO board template + book week-1 follow-up', accountId: accounts[13].id, priority: 'Medium', due: '2026-08-20', done: false },
+    { id: uid(), title: 'Send Keypath discovery summary + multi-stakeholder invite', accountId: accounts[14].id, priority: 'Medium', due: '2026-08-25', done: false },
+    { id: uid(), title: 'Nudge MCC for CFO budget update', accountId: accounts[11].id, priority: 'Medium', due: '2026-08-22', done: false },
+  ];
+
+  // Seed outreach is last-30-days only. Once Gmail is connected, sync replaces this with your real inbox.
+  const outreach = [
+    { id: 'seed-bounce-1', threadId: 'seed-bounce', accountId: accounts[15].id, accountName: 'Bounce', matchedBy: 'email', unmatched: false, direction: 'sent', from: 'oliverwh@monday.com', to: ['m.park@bounce.com.au'], cc: [], subject: 'Bounce renewal — seat overage quote coming', snippet: 'Hi Michelle — confirming renewal on 30 Aug. I’ll send the revised quote covering current overage and growth seats this week.', date: '2026-08-15T01:10:00.000Z', unread: false, gmailUrl: '', source: 'seed' },
+    { id: 'seed-dmsi-1', threadId: 'seed-dmsi', accountId: accounts[4].id, accountName: 'DMSI', matchedBy: 'email', unmatched: false, direction: 'received', from: 'ggill@sterland.com.au', to: ['oliverwh@monday.com'], cc: [], subject: 'Re: DMSI commercials', snippet: 'Ollie — Jared is aligned. Can you send the revised commercial pack before Friday so we can review internally?', date: '2026-08-14T05:40:00.000Z', unread: true, gmailUrl: '', source: 'seed' },
+    { id: 'seed-montu-1', threadId: 'seed-montu', accountId: accounts[8].id, accountName: 'Montu', matchedBy: 'email', unmatched: false, direction: 'sent', from: 'oliverwh@monday.com', to: ['joanne.k@montu.com.au'], cc: ['kate.o@montu.com.au'], subject: 'Enterprise business case draft — Montu', snippet: 'Joanne / Kate — attaching the tightened ROI draft from the health check. Happy to walk Fiona through a 20-min version.', date: '2026-08-12T23:05:00.000Z', unread: false, gmailUrl: '', source: 'seed' },
+    { id: 'seed-montu-2', threadId: 'seed-montu', accountId: accounts[8].id, accountName: 'Montu', matchedBy: 'email', unmatched: false, direction: 'received', from: 'joanne.k@montu.com.au', to: ['oliverwh@monday.com'], cc: [], subject: 'Re: Enterprise business case draft — Montu', snippet: 'Thanks — can you add the hours-saved proof point from the partner check? I’ll try to get Fiona next week.', date: '2026-08-13T02:18:00.000Z', unread: true, gmailUrl: '', source: 'seed' },
+    { id: 'seed-dko-1', threadId: 'seed-dko', accountId: accounts[13].id, accountName: 'DKO Architecture', matchedBy: 'email', unmatched: false, direction: 'sent', from: 'oliverwh@monday.com', to: ['rupert@dko.com.au'], cc: [], subject: 'BD dashboard template after workshop', snippet: 'Rupert — sharing the pipeline board template from Tuesday’s workshop. Let’s check in after a week of use.', date: '2026-08-06T04:20:00.000Z', unread: false, gmailUrl: '', source: 'seed' },
+    { id: 'seed-keypath-1', threadId: 'seed-keypath', accountId: accounts[14].id, accountName: 'Keypath Education', matchedBy: 'email', unmatched: false, direction: 'sent', from: 'oliverwh@monday.com', to: ['t.nguyen@keypath.com'], cc: [], subject: 'Keypath discovery summary + next session', snippet: 'Tom — summary of our discovery and a few times for a multi-stakeholder session next fortnight.', date: '2026-08-05T06:55:00.000Z', unread: false, gmailUrl: '', source: 'seed' },
+    { id: 'seed-ambition-1', threadId: 'seed-ambition', accountId: accounts[9].id, accountName: 'Ambition Health Group', matchedBy: 'email', unmatched: false, direction: 'received', from: 'divyesh@ambitionhealthgroup.au', to: ['oliverwh@monday.com'], cc: [], subject: 'Re: Ambition Health trial wrap-up', snippet: 'Ollie — can you resend the commercial with the 4-week implementation timeline? Want to take it to the owners this week.', date: '2026-08-11T07:12:00.000Z', unread: true, gmailUrl: '', source: 'seed' },
+    { id: 'seed-crewe-1', threadId: 'seed-crewe', accountId: accounts[2].id, accountName: 'Crewe Sharp', matchedBy: 'email', unmatched: false, direction: 'sent', from: 'oliverwh@monday.com', to: ['samantha.jeffrey@crewesharp.com.au'], cc: [], subject: 'CRM usage + AI add-on invoice clarity', snippet: 'Sam — pulling the usage report and clearer invoice breakdown for AI add-ons. Will send tomorrow.', date: '2026-08-11T22:40:00.000Z', unread: false, gmailUrl: '', source: 'seed' },
   ];
 
   const opps = [
-    { id: uid(), name: 'Australian Ballet — FY26 Renewal', accountId: accounts[1].id, type: 'Renewal', stage: 'Negotiation', arr: 38000, close: '2026-04-15', meddpicc: 'Champion: Damien Calvert. Downscaling ~120 → ~100 seats. Staying Enterprise/Guardian. Renewal extension requested.', nextStep: 'Send updated quote once seat count confirmed' },
-    { id: uid(), name: 'Betmakers — WorkCanvas Expansion', accountId: accounts[0].id, type: 'Expansion', stage: 'Discovery', arr: 8400, close: '2026-05-30', meddpicc: 'Champion: Chad Jones. Pain: fragmented tooling (Miro, Jira, multiple boards). Initial rollout ~25% seats. Trial active.', nextStep: 'Send tiered pricing proposal (25/50/100% seats) early next week' },
-    { id: uid(), name: 'Crewe Sharp — WM to CRM Migration', accountId: accounts[2].id, type: 'Expansion', stage: 'Value prop', arr: 28000, close: '2026-05-01', meddpicc: 'Champion: Sam Jeffrey. ~110 CRM seats, 70-80 from WM. AI add-ons ~5-6k/qtr extra. Director meeting being arranged.', nextStep: 'Send pricing comparison + schedule director meeting' },
-    { id: uid(), name: 'Luxe Care — CRM New Logo', accountId: accounts[3].id, type: 'New Logo', stage: 'Negotiation', arr: 12000, close: '2026-04-30', meddpicc: 'Champion: Graham. Owners comfortable. Board meeting Friday. GACO as partner.', nextStep: 'Follow-up Monday after board decision' },
-    { id: uid(), name: 'DMSI — Platform New Logo', accountId: accounts[4].id, type: 'New Logo', stage: 'Discovery', arr: 35000, close: '2026-06-30', meddpicc: 'Champion: Greg Gill. Goal: increase deliveries 2→3/month. Decision end of Q2. US stakeholder Jared involved.', nextStep: 'Send recording + slides. Book follow-up Tuesday.' },
-    { id: uid(), name: 'Ambition Health Group — New Logo', accountId: accounts[10].id, type: 'New Logo', stage: 'POC', arr: 9000, close: '2026-04-30', meddpicc: 'Champion: Divyesh. Shift intake + rostering use case. Internal decision by Friday.', nextStep: 'Send trial link. Confirm decision Friday.' },
-    { id: uid(), name: 'Keypath Education — New Logo', accountId: accounts[22].id, type: 'New Logo', stage: 'Qualify', arr: 45000, close: '2026-07-01', meddpicc: 'Big Brain signal. Strong webinar engagement. First outreach in progress.', nextStep: 'First outreach to Tom Nguyen' },
-    { id: uid(), name: 'DKO — BD Dashboard Expansion', accountId: accounts[21].id, type: 'Expansion', stage: 'Discovery', arr: 12000, close: '2026-05-30', meddpicc: 'Champion: Rupert Reed. Pain: no pipeline visibility. Team grown from 6 to 11.', nextStep: 'Demo prototype BD pipeline view' },
-    { id: uid(), name: 'MCC — Events Expansion', accountId: accounts[11].id, type: 'Expansion', stage: 'Discovery', arr: 14000, close: '2026-06-30', meddpicc: 'Champions: Sarah Adams, Kathryn R. Whitespace: events + facilities teams not yet on platform.', nextStep: 'Identify facilities team stakeholder' },
+    { id: uid(), name: 'Bounce — FY26 Renewal + Overage', accountId: accounts[15].id, type: 'Renewal', stage: 'Negotiation', arr: 21000, close: '2026-08-30', meddpicc: 'Champion: Michelle Park. Overage confirmed. Renewal 30 Aug.', nextStep: 'Send revised renewal quote this week' },
+    { id: uid(), name: 'DMSI — Platform New Logo', accountId: accounts[4].id, type: 'New Logo', stage: 'Negotiation', arr: 35000, close: '2026-08-29', meddpicc: 'Champion: Greg Gill. Jared aligned. Decision end of August.', nextStep: 'Send revised commercial pack' },
+    { id: uid(), name: 'Kieser — CRM New Logo', accountId: accounts[5].id, type: 'New Logo', stage: 'Value prop', arr: 32000, close: '2026-09-30', meddpicc: 'Champion: Carol. Enterprise required. Partner scoping done.', nextStep: 'Send Enterprise commercial sketch' },
+    { id: uid(), name: 'Ambition Health Group — New Logo', accountId: accounts[9].id, type: 'New Logo', stage: 'POC', arr: 9000, close: '2026-09-15', meddpicc: 'Champion: Divyesh. Trial done. Decision slipped — needs commercial refresh.', nextStep: 'Send commercial + 4-week timeline' },
+    { id: uid(), name: 'Montu — Enterprise Upsell', accountId: accounts[8].id, type: 'Upsell', stage: 'Negotiation', arr: 12000, close: '2026-09-20', meddpicc: 'Champion: Joanne. Fiona price-sensitive. Renewal at risk on Standard.', nextStep: 'ROI slide + Fiona meeting' },
+    { id: uid(), name: 'Betmakers — WorkCanvas Expansion', accountId: accounts[0].id, type: 'Expansion', stage: 'Value prop', arr: 8400, close: '2026-10-31', meddpicc: 'Champion: Chad. 25% live. Looking at 50% in Q4.', nextStep: 'Send usage snapshot + Q4 path' },
+    { id: uid(), name: 'DKO — BD Dashboard Expansion', accountId: accounts[13].id, type: 'Expansion', stage: 'POC', arr: 12000, close: '2026-09-30', meddpicc: 'Champion: Rupert. Prototype live. Renewal lever.', nextStep: 'Week-1 follow-up on board usage' },
+    { id: uid(), name: 'Keypath Education — New Logo', accountId: accounts[14].id, type: 'New Logo', stage: 'Discovery', arr: 45000, close: '2026-10-31', meddpicc: 'Champion: Tom Nguyen. Discovery done. Multi-stakeholder next.', nextStep: 'Book multi-stakeholder session' },
+    { id: uid(), name: 'MCC — CRM Expansion', accountId: accounts[11].id, type: 'Expansion', stage: 'Negotiation', arr: 14000, close: '2026-09-30', meddpicc: 'Champions: Sarah / Kathryn. 10-seat option with CFO.', nextStep: 'Nudge CFO budget update' },
+    { id: uid(), name: 'Maximus — New Logo', accountId: accounts[10].id, type: 'New Logo', stage: 'Negotiation', arr: 18000, close: '2026-08-28', meddpicc: 'Champion: Lani. GRO3 partner. Signature pending.', nextStep: 'Chase final signature with Lani' },
   ];
 
   const enablement = [
@@ -1718,6 +1923,7 @@ function seedData() {
   save('tasks', tasks);
   save('opps', opps);
   save('enablement', enablement);
+  save('outreach', outreach);
 }
 
 // ─── UTILITIES ─────────────────────────────────────────────────────────────
@@ -1768,6 +1974,68 @@ function getAccountName(id) {
   return a ? a.name : '—';
 }
 
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function fmtDateTime(iso) {
+  if (!iso) return '—';
+  const d = iso.length <= 10 ? iso + 'T00:00:00' : iso;
+  const dt = new Date(d);
+  if (Number.isNaN(dt.getTime())) return '—';
+  return dt.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) +
+    ' · ' + dt.toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit' });
+}
+
+function daysAgo(iso) {
+  if (!iso) return null;
+  const ts = new Date(iso.length <= 10 ? iso + 'T00:00:00' : iso).getTime();
+  if (Number.isNaN(ts)) return null;
+  return Math.floor((Date.now() - ts) / 86400000);
+}
+
+function lastOutreachFor(accountId) {
+  return load('outreach')
+    .filter(o => o.accountId === accountId)
+    .sort((a,b) => String(b.date).localeCompare(String(a.date)))[0] || null;
+}
+
+function threadNeedsReply(threadId) {
+  const msgs = load('outreach').filter(o => o.threadId === threadId).sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  if (!msgs.length) return false;
+  return msgs[0].direction === 'received';
+}
+
+function needsReplyItems() {
+  const seen = new Set();
+  return load('outreach')
+    .slice()
+    .sort((a,b) => String(b.date).localeCompare(String(a.date)))
+    .filter(o => {
+      if (!threadNeedsReply(o.threadId) || seen.has(o.threadId)) return false;
+      seen.add(o.threadId);
+      return true;
+    });
+}
+
+function staleAccounts() {
+  const accounts = load('accounts');
+  const meetings = load('meetings');
+  return accounts.filter(a => {
+    if (['Churned','Whitespace'].includes(a.stage)) return false;
+    const lastMail = lastOutreachFor(a.id);
+    const lastMeet = meetings.filter(m => m.accountId === a.id).sort((x,y) => y.date.localeCompare(x.date))[0];
+    const lastTouch = [lastMail?.date, lastMeet?.date].filter(Boolean).sort().at(-1);
+    if (!lastTouch) return true;
+    const age = daysAgo(lastTouch);
+    return age !== null && age >= 14;
+  });
+}
+
+function navEl(view) {
+  return document.querySelector(`.nav-item[data-view="${view}"]`);
+}
+
 // ─── NAVIGATION ────────────────────────────────────────────────────────────
 function showView(id, el) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -1781,6 +2049,7 @@ function refreshView(id) {
   if (id === 'today') renderToday();
   if (id === 'accounts') renderAccounts();
   if (id === 'meetings') renderMeetings();
+  if (id === 'outreach') renderOutreach();
   if (id === 'pipeline') renderPipeline();
   if (id === 'enablement') renderEnablement();
   if (id === 'notetaker') renderNotetaker();
@@ -1810,10 +2079,11 @@ function renderToday() {
   const activeAccts = accounts.filter(a => a.stage === 'Active').length;
   const atRisk = accounts.filter(a => a.stage === 'At-risk').length;
   const pipelineArr = opps.filter(o => !['Closed Won','Closed Lost'].includes(o.stage)).reduce((s,o) => s + (Number(o.arr)||0), 0);
+  const replyCount = needsReplyItems().length;
   document.getElementById('today-stats').innerHTML = `
     <div class="stat-card"><div class="stat-label">Open tasks</div><div class="stat-val">${openTasks}</div></div>
     <div class="stat-card"><div class="stat-label">Active accounts</div><div class="stat-val">${activeAccts}</div></div>
-    <div class="stat-card"><div class="stat-label">At-risk</div><div class="stat-val" style="color:var(--coral)">${atRisk}</div></div>
+    <div class="stat-card"><div class="stat-label">Needs reply</div><div class="stat-val" style="color:${replyCount ? 'var(--amber)' : 'inherit'}">${replyCount}</div></div>
     <div class="stat-card"><div class="stat-label">Pipeline ARR</div><div class="stat-val" style="font-size:18px;">${fmtARR(pipelineArr)}</div></div>
   `;
 
@@ -1862,7 +2132,7 @@ function renderToday() {
   if (unimported.length > 0) {
     recentHtml += `<div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);padding:0 0 6px;margin-bottom:2px;">${unimported.length} not yet imported</div>`;
     recentHtml += unimported.map(m => `
-      <div class="task-row" style="cursor:pointer;" onclick="showView('notetaker', document.querySelectorAll('.nav-item')[5])">
+      <div class="task-row" style="cursor:pointer;" onclick="showView('notetaker', navEl('notetaker'))">
         <div style="flex:1;">
           <div style="font-size:13px;font-weight:500;">${m.title}</div>
           <div style="font-size:11px;color:var(--text3);font-family:var(--mono);">${m.account || '—'} · ${new Date(m.date).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</div>
@@ -1887,6 +2157,18 @@ function renderToday() {
       </div>`).join('');
 
   document.getElementById('today-recent-meetings').innerHTML = recentHtml;
+
+  const replies = needsReplyItems().slice(0, 4);
+  document.getElementById('today-needs-reply').innerHTML = replies.length === 0
+    ? '<div style="color:var(--text3);font-size:12px;">Inbox is clear.</div>'
+    : replies.map(o => `
+      <div class="task-row" onclick="openOutreachDetail('${o.id}')" style="cursor:pointer;">
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:500;">${esc(o.subject)}</div>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono);">${esc(o.accountName || o.from)} · ${fmtDateTime(o.date)}</div>
+        </div>
+        <button class="btn btn-sm" onclick="event.stopPropagation(); openReply('${o.id}')">Reply</button>
+      </div>`).join('');
 
   // Urgent
   const urgent = accounts.filter(a => a.stage === 'At-risk' || (a.renewal && daysUntil(a.renewal) < 60));
@@ -1925,9 +2207,13 @@ function toggleTask(id) {
 
 
 function updateBadges() {
+  const accountsEl = document.getElementById('badge-accounts');
+  if (accountsEl) accountsEl.textContent = load('accounts').length;
   document.getElementById('badge-meetings').textContent = load('meetings').length;
   document.getElementById('badge-pipeline').textContent = load('opps').filter(o => !['Closed Won','Closed Lost'].includes(o.stage)).length;
   document.getElementById('badge-enablement').textContent = load('enablement').length;
+  const outreachBadge = document.getElementById('badge-outreach');
+  if (outreachBadge) outreachBadge.textContent = needsReplyItems().length || load('outreach').length;
 }
 
 // ─── ACCOUNTS ───────────────────────────────────────────────────────────────
@@ -1957,26 +2243,30 @@ function renderAccounts() {
 
   const tbody = document.getElementById('accounts-tbody');
   tbody.innerHTML = filtered.length === 0
-    ? '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3);">No accounts found</td></tr>'
+    ? '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3);">No accounts found</td></tr>'
     : filtered.map(a => {
         const lastMeeting = meetings.filter(m => m.accountId === a.id).sort((x,y) => y.date.localeCompare(x.date))[0];
+        const lastMail = lastOutreachFor(a.id);
         const days = a.renewal ? daysUntil(a.renewal) : null;
         const renewalClass = days !== null ? (days < 30 ? 'renewal-urgent' : days < 90 ? 'renewal-soon' : 'renewal-ok') : '';
         const renewalText = days !== null ? `${fmtDate(a.renewal)} <span class="${renewalClass}">(${days}d)</span>` : '—';
         // Support both old single-contact and new contacts array
         const contacts = a.contacts || (a.contact ? [{ name: a.contact, email: a.email||'', role:'' }] : []);
         const contactsHtml = contacts.slice(0,3).map(c =>
-          `<span style="font-size:10px;font-family:var(--mono);background:var(--surface2);padding:1px 7px;border-radius:99px;white-space:nowrap;">${c.name||c.email||''}</span>`
+          `<span style="font-size:10px;font-family:var(--mono);background:var(--surface2);padding:1px 7px;border-radius:99px;white-space:nowrap;">${esc(c.name||c.email||'')}</span>`
         ).join('') + (contacts.length > 3 ? `<span style="font-size:10px;color:var(--text3);font-family:var(--mono);">+${contacts.length-3}</span>` : '');
+        const mailAge = lastMail ? daysAgo(lastMail.date) : null;
+        const mailCls = mailAge === null ? '' : mailAge >= 14 ? 'renewal-urgent' : mailAge >= 7 ? 'renewal-soon' : 'renewal-ok';
         return `<tr onclick="openAccountDetail('${a.id}')">
-          <td><div class="acct-name">${a.name}</div></td>
+          <td><div class="acct-name">${esc(a.name)}</div></td>
           <td><div style="display:flex;gap:4px;flex-wrap:wrap;">${contactsHtml || '<span style="color:var(--text3);font-size:11px;">—</span>'}</div></td>
           <td>${stageTag(a.stage)}</td>
           <td>${tierTag(a.tier)}</td>
-          <td><span style="font-size:12px;color:var(--text2);">${a.industry||'—'}</span></td>
+          <td><span style="font-size:12px;color:var(--text2);">${esc(a.industry||'—')}</span></td>
           <td><span style="font-family:var(--mono);font-size:12px;color:var(--green);">${fmtARR(a.arr)}</span></td>
           <td><span style="font-size:12px;">${renewalText}</span></td>
           <td><span style="font-size:12px;color:var(--text3);">${lastMeeting ? fmtDate(lastMeeting.date) : '—'}</span></td>
+          <td><span style="font-size:12px;" class="${mailCls}">${lastMail ? fmtDate(lastMail.date.slice(0,10)) : '—'}</span></td>
         </tr>`;
       }).join('');
 }
@@ -2038,6 +2328,7 @@ function renderDetailBody() {
       ${a.notes ? `<div style="margin-bottom:16px;"><div class="detail-prop-label">Account notes</div><div style="font-size:13px;color:var(--text2);line-height:1.7;margin-top:6px;">${a.notes}</div></div>` : ''}
       <div style="display:flex;gap:8px;margin-top:16px;">
         <button class="btn btn-sm btn-primary" onclick="openNewMeetingForAccount('${a.id}')">+ Meeting note</button>
+        <button class="btn btn-sm" onclick="openComposeForAccount('${a.id}')">+ Email</button>
         <button class="btn btn-sm" onclick="openNewOppForAccount('${a.id}')">+ Opportunity</button>
       </div>
     `;
@@ -2055,6 +2346,15 @@ function renderDetailBody() {
           <div class="note-card-tags">${(m.tags||[]).map(tagHtml).join('')}</div>
         </div>`).join('');
     body.innerHTML += `<button class="btn btn-sm btn-primary" style="margin-top:12px;" onclick="openNewMeetingForAccount('${a.id}')">+ New meeting note</button>`;
+  } else if (currentDetailTab === 'outreach') {
+    const emails = load('outreach').filter(o => o.accountId === a.id).sort((x,y) => String(y.date).localeCompare(String(x.date)));
+    body.innerHTML = emails.length === 0
+      ? `<div class="empty-state"><div class="empty-state-icon">✉️</div><div class="empty-state-text">No Gmail activity matched to this account yet.</div></div>`
+      : emails.map(o => outreachCardHtml(o, { compact: true })).join('');
+    body.innerHTML += `<div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn btn-sm btn-primary" onclick="openComposeForAccount('${a.id}')">+ Email</button>
+      <button class="btn btn-sm" onclick="openLogOutreach('${a.id}')">+ Log activity</button>
+    </div>`;
   } else if (currentDetailTab === 'pipeline') {
     const pipelineStages = ['Qualify','Discovery','Value prop','POC','Negotiation'];
     body.innerHTML = opps.length === 0
@@ -2108,7 +2408,8 @@ ARR: ${fmtARR(account.arr)} | Renewal: ${fmtDate(account.renewal)}
 Account notes: ${account.notes || 'none'}
 Recent meetings (${meetings.length}): ${meetings.map(m => `${m.date}: ${m.title} — ${(m.notes||'').slice(0,150)}`).join('\n')}
 Open opportunities: ${opps.map(o => `${o.name} (${o.stage}, ${fmtARR(o.arr)}, close ${fmtDate(o.close)})`).join(', ') || 'none'}
-Open tasks: ${tasks.map(t => t.title).join(', ') || 'none'}`;
+Open tasks: ${tasks.map(t => t.title).join(', ') || 'none'}
+Recent outreach: ${load('outreach').filter(o => o.accountId === account.id).slice(0,5).map(o => `${o.date?.slice(0,10)} ${o.direction} ${o.subject}`).join('; ') || 'none'}`;
 
   try {
     const resp = await fetch('https://api.anthropic.com/v1/messages', {
@@ -2283,10 +2584,10 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 function populateAccountSelects() {
   const accounts = load('accounts');
   const opts = accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
-  ['m-account','t-account','o-account'].forEach(id => {
+  ['m-account','t-account','o-account','c-account','l-account'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
-      const prefix = id === 't-account' ? '<option value="">— no account —</option>' : '';
+  const prefix = (id === 't-account' || id === 'l-account') ? '<option value="">— no account —</option>' : '';
       el.innerHTML = prefix + opts;
     }
   });
@@ -2516,27 +2817,10 @@ function applyTag(tag) {
 }
 
 // ─── NOTETAKER SYNC ──────────────────────────────────────────────────────────
-// Data is fetched by Claude and hardcoded here. To get fresh meetings, ask Claude
-// to run a new Notetaker sync and it will update this file directly.
+// Fresh meetings come from the scheduled Netlify sync (Blob: pending_meetings).
+// Old March hardcodes removed — keep this empty until cloud sync fills it.
 
-const NT_MEETINGS = [
-  {id:"39de5da3-7669-4630-80db-5196d5017b54",title:"Chad & Ollie sync",account:"Betmakers",date:"2026-03-12",type:"Discovery",attendees:"Chad Jones",summary:"Chad and Ollie reviewed how WorkCanvas fits into BetMakers' product planning workflows, clarified trial behavior, and aligned on next steps for pricing and future enablement. Chad will continue evaluating WorkCanvas for process mapping, prioritisation, and whiteboarding. Preferred pricing: tiered at 25%, 50%, 100% of seats. Oliver re-enabled trial for 14 days.",my_actions:["Keep extending the WorkCanvas trial for BetMakers during the evaluation period.","Prepare and send WorkCanvas pricing proposal covering 25%, 50%, and 100% of existing Monday seats — deliver early next week.","Confirm internally whether the WorkCanvas trial limits are time-based rather than usage-based and update Chad."],tags:["expansion","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/39de5da3-7669-4630-80db-5196d5017b54"},
-  {id:"8f5051b9-19c1-4751-b40e-0f605b338345",title:"Montu and monday.com - Sync",account:"Montu",date:"2026-03-12",type:"Follow-up",attendees:"Joanne K",summary:"Montu marketing team walked through current Monday.com setup, bottlenecks, and constraints. Standard license blocking portfolio dashboards and capacity features Joanne designed the workflow around. Fiona Mancini dissatisfied — wants single-board view and dashboards, resistant to $30k/yr Enterprise. Partner health check needed.",my_actions:["Review previous Enterprise licensing proposals and help build a business case showing time savings vs current standard plan.","Write and share a short meeting summary for Joanne to pass on to Fiona Mancini.","Introduce Kate Obermeyer to a monday.com partner for a free health check.","Send Joanne written next steps and proposed timing for follow-up work."],tags:["at-risk","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/8f5051b9-19c1-4751-b40e-0f605b338345"},
-  {id:"133d7ff9-6209-4420-82a8-47403f521905",title:"Crewe Sharp & monday.com - Check-in",account:"Crewe Sharp",date:"2026-03-12",type:"Follow-up",attendees:"Samantha Jeffrey",summary:"Aligning Crewe Sharp's shift from WM to CRM. ~110 CRM seats, 70-80 moving from WM. AI add-ons add ~5-6k/qtr. Director meeting being arranged with Trevor and possibly CEO to discuss AI roadmap and build confidence.",my_actions:["Send Sam Jeffrey updated email showing current invoicing schedule and clear price comparison: existing WM vs proposed CRM with AI additions.","Schedule meeting next week between monday.com ANZ director and Sam Jeffrey / Crewe Sharp executives."],tags:["expansion","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/133d7ff9-6209-4420-82a8-47403f521905"},
-  {id:"2998a2b4-0908-4fa2-b0bf-57c535332d04",title:"Ambition Health Group & monday.com - Demo",account:"Ambition Health Group",date:"2026-03-11",type:"Demo",attendees:"Divyesh, Suzette, Prachi, Ekta, Preet",summary:"Reviewed Monday.com for shift intake, rostering, and communications. Centralise client and shift info, eliminate verbal/email handovers. Board config accepted as good starting structure. Team to hold internal meeting and confirm by Friday.",my_actions:["Send the Ambition Health Group team a Monday.com trial link to test the proposed workflow.","Consult with Monday.com technical team to confirm configuration effort and timeline (estimated ~1 month)."],tags:["discovery"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/2998a2b4-0908-4fa2-b0bf-57c535332d04"},
-  {id:"2df8c4db-aaa5-4b22-8377-16c1bd8b3d26",title:"Luxe Care & monday.com - Sync",account:"Luxe Care",date:"2026-03-11",type:"Follow-up",attendees:"Graham",summary:"Aligned on CRM proposal pending board approval Friday. Suzanne (owner) comfortable with proposal. Graham to provide feedback following week. Follow-up meeting booked Monday 1:30.",my_actions:["Hold follow-up meeting with Graham Monday at 1:30 to review board feedback on CRM proposal.","Send Graham a follow-up note including Div's contact details and monday.com AI developments."],tags:["proposal","follow-up"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/2df8c4db-aaa5-4b22-8377-16c1bd8b3d26"},
-  {id:"66cfeae2-290a-4800-9bfa-4d1055a407b1",title:"Aust Ballet & monday.com - Sync",account:"The Australian Ballet",date:"2026-03-10",type:"Renewal",attendees:"Damien Calvert",summary:"Renewal discussed. Expecting to downscale from ~120 to ~100 seats (19 users not logged in this year). Staying on Enterprise/Guardian for SSO. Renewal extension requested past 13th. Sidekick stays included, Vibe becomes paid add-on. Overlay Solutions (Zirka) is 3rd party consultant.",my_actions:["Request a renewal extension beyond 13 March to allow time to confirm license counts and pricing.","Send Damien an updated renewal quote once he confirms the final seat count (~100).","Email Damien links to upcoming monday.com AI webinars (Sidekick agents, Vibe coding).","Engage with Overlay Solutions (Zirka) to coordinate on the account.","Inform internal monday.com stakeholders about anticipated downscaling and show-week constraints."],tags:["renewal","urgent","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/66cfeae2-290a-4800-9bfa-4d1055a407b1"},
-  {id:"c43ae504-3a38-4b97-a110-19097a71f305",title:"Basketball Victoria & monday.com - Sync",account:"Basketball Victoria",date:"2026-03-10",type:"Follow-up",attendees:"Arunn S, Brent Sproule",summary:"New digital PM Arunn outlined reporting challenges across active/completed boards causing skewed metrics. Platform underused ('Ferrari like a Mazda'). Fragmented tech stack (HubSpot, multiple registration tools). Reporting deep-dive session agreed.",my_actions:["Investigate and propose a reporting setup that unifies metrics across active and completed task boards.","Schedule and conduct a follow-up session on reporting, workload/calendar views.","Send AI webinar links to Arunn.","Send written meeting summary and propose times for deeper-dive call."],tags:["follow-up","enablement"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/c43ae504-3a38-4b97-a110-19097a71f305"},
-  {id:"a1681c19-a657-4d37-ba3a-b372fd86b3d5",title:"DMSI <> monday.com - Demo",account:"DMSI",date:"2026-03-09",type:"Demo",attendees:"Greg Gill, Gary Lazaro, J. Plucknett",summary:"Full platform demo — CRM, projects, support connected. DMSI confirmed it 'ticks all the boxes'. Goal: increase deliveries from 2 to 3/month. Platform decision end of Q2. US stakeholder Jared to review recording. Follow-up booked Tuesday 2pm Brisbane.",my_actions:["Send meeting recording and presented slides to DMSI (Greg and Gary) for Jared to review.","Schedule follow-up meeting Tuesday at 2pm Brisbane time (1pm your time) to review success plan and commercial details."],tags:["discovery"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/a1681c19-a657-4d37-ba3a-b372fd86b3d5"},
-  {id:"07b2cc8b-1b8d-4cdc-b0e8-22430bd9fa77",title:"Apiam Animal Health / Work Perfect - Sync",account:"Apiam Animal Health",date:"2026-03-06",type:"Follow-up",attendees:"Matt, Duncan Runciman, Morgan Todd",summary:"Aligned on AI pricing, 4-week MVP rollout, and acquisition workflows in monday.com. CRM licensing confirmed. Work Perfect (Sha, Kunaal) as implementation partner. ~30 initial users. License activation to start next Monday.",my_actions:["Review subscription form, confirm signature area location, and resend corrected form to Matt White.","Set monday.com license activation to start next Monday so Apiam can begin as soon as paperwork is signed."],tags:["licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/07b2cc8b-1b8d-4cdc-b0e8-22430bd9fa77"},
-  {id:"cdf91c24-ce5e-447b-b0dc-3055fc3da519",title:"CGGS <> monday.com - Sync",account:"Camberwell Girls Grammar",date:"2026-03-05",type:"Follow-up",attendees:"G. Bennett, A. Morris",summary:"Reviewed CGGS marketing team's monday.com setup. Portfolio visibility and capacity tracking gaps identified. Team to start experimenting with Sidekick. Roadmap session to be scheduled.",my_actions:["Send follow-up information about monday.com AI features including how to access Sidekick in their enterprise account.","Prepare and share agenda for dedicated roadmap session covering new features and AI tools."],tags:["follow-up","enablement"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/cdf91c24-ce5e-447b-b0dc-3055fc3da519"},
-  {id:"d861ac81-1cc5-4294-a325-26f30b6560a8",title:"Crewe Sharp & Monday.com sync",account:"Crewe Sharp",date:"2026-03-05",type:"Follow-up",attendees:"Samantha Jeffrey",summary:"Planning Monday.com implementation and licensing changes. ~80 WM seats to CRM pivot agreed as starting point (125 WM seats, 104 used, 30 CRM with ~13 used). Vibe strongly recommended for CSV member data imports. AI notetaker demonstrated for MD who prefers physical documents.",my_actions:["Prepare and send quote for pivoting ~80 WM seats to CRM including AI capabilities.","Confirm with Jane Chen offline that key WM functionality (checklists, subitems) is available in CRM before finalising seat pivot."],tags:["expansion","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/d861ac81-1cc5-4294-a325-26f30b6560a8"},
-  {id:"32925f43-206d-4d2b-82c2-938a60662efd",title:"Montu & monday.com | Sync",account:"Montu",date:"2026-03-05",type:"Follow-up",attendees:"Kate O",summary:"Montu Leafio workspace structure conceptually strong but needs optimization in dashboards and reporting. Partner health check agreed for free 30-min session. Cross-team workflows and CRM opportunities identified. AI (Sidekick, Vibe) needs clean data first.",my_actions:["Introduce Kate to a monday.com implementation partner for free 30-min health check and email Kate recommendations.","Reach out to Montu's monday.com admins to understand which teams use monday.com.","Email Kate links to upcoming monday AI webinars (Sidekick, Vibe, agents)."],tags:["follow-up"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/32925f43-206d-4d2b-82c2-938a60662efd"},
-  {id:"7cdd1fb6-5829-4afa-8e85-a6a020c09ac6",title:"Luxe Care & monday.com - Commercials",account:"Luxe Care",date:"2026-03-04",type:"Follow-up",attendees:"Graham, Olivia",summary:"10-seat CRM option aligned as likely starting point. 25-seat option B kept as future expansion path. ~20k AUD implementation estimate in range for Graham. Go-live around May if commercial approval in March. Follow-up Wednesday 1pm booked.",my_actions:["Send formal monday.com licensing quote and proposal with both meeting recordings for Luxe Care internal review.","Hold follow-up meeting with Graham next Wednesday at 1:00 to walk through quote and proposal."],tags:["proposal","licensing","follow-up"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/7cdd1fb6-5829-4afa-8e85-a6a020c09ac6"},
-  {id:"7819d197-e4a3-4673-abc9-aff21eb83ab2",title:"MCC <> monday.com - Commercials sync",account:"Melbourne Cricket Club",date:"2026-03-04",type:"Follow-up",attendees:"Sarah Adams, Kathryn R",summary:"Contract lifecycle management goals aligned. 30-seat Enterprise CRM at ~22k/yr proposed. MCC taking to CFO — no fixed budget yet, 30 users likely an overestimate. April pricing also needed for their budgeting cycle.",my_actions:["Add 10-seat pricing option slide to commercial presentation before sending to MCC.","Send updated commercial proposal (10-seat and 30-seat options) plus Melbourne roundtable invitation to MCC.","Create placeholder meeting for next week to align on CFO feedback."],tags:["proposal","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/7819d197-e4a3-4673-abc9-aff21eb83ab2"},
-  {id:"4153a759-c44d-495f-9324-e0ccadae9fd6",title:"MHFA <> monday.com - Demo",account:"MHFA",date:"2026-03-03",type:"Demo",attendees:"Georgia B, Emma K, Sunao",summary:"Quality and governance dashboard demo for MHFA's rapid partner growth (12 to 52 global partners). Strong alignment on audit tracking, compliance workflows, and AI capabilities. MHFA to discuss internally with IT (Mitch) and revert in 2 weeks.",my_actions:["Send MHFA information and pricing for monday.com AI capabilities to support discussions with Mitch from IT."],tags:["discovery","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/4153a759-c44d-495f-9324-e0ccadae9fd6"},
-  {id:"bff41a85-b92b-41f9-813c-7c6e056c61d9",title:"Kieser - Monday.com CRM Discussion",account:"Kieser",date:"2026-03-03",type:"Discovery",attendees:"Carol Boughey, Jen McPherson, Jeremy Smith, Jessica Falduto, Joshua Stewart",summary:"Evaluated Monday.com CRM vs Logic Plus for case management and referrer workflows. Sliding doors moment — extend Logic Plus internally or adopt pre-built CRM. Enterprise tier required for security and permissions. Partner scoping session needed next.",my_actions:["Reach back out to Carol after her internal meeting to align on licensing expectations, decision-makers, and timing.","Send follow-up to Kieser summarising key points and proposed next steps including partner scoping call."],tags:["discovery","licensing"],link:"https://monday.monday.com/product_view/notetaker/meetings-page-product-view/summaries/bff41a85-b92b-41f9-813c-7c6e056c61d9"},
-];
+const NT_MEETINGS = [];
 
 function renderNotetakerEmpty() {
   renderNotetaker();
@@ -2545,7 +2829,7 @@ function renderNotetakerEmpty() {
 function requestNewSync() {
   document.getElementById('nt-status').innerHTML = `
     <div class="nt-status-bar">
-      To get the latest meetings, ask Claude: <strong style="margin-left:6px;">"Run a notetaker sync"</strong> — Claude will fetch from monday.com and update this file directly.
+      Notetaker sync runs every morning at 8am AEST when <span style="font-family:var(--mono);">MONDAY_API_TOKEN</span> + <span style="font-family:var(--mono);">ANTHROPIC_API_KEY</span> are set in Netlify. Trigger a redeploy or wait for the next scheduled run.
     </div>`;
 }
 
@@ -2556,10 +2840,12 @@ function renderNotetaker() {
   const done = NT_MEETINGS.filter(m => importedIds.includes(m.id));
 
   document.getElementById('nt-subtitle').textContent =
-    `Last synced: 13 Mar 2026 · ${pending.length} to import · ${done.length} already imported`;
+    pending.length || done.length
+      ? `${pending.length} to import · ${done.length} already imported · last 30 days`
+      : 'No pending Notetaker meetings from the last 30 days';
 
   if (pending.length === 0 && done.length === 0) {
-    container.innerHTML = `<div class="nt-empty"><div class="nt-empty-icon">🎙️</div><div class="nt-empty-text">No meetings yet</div></div>`;
+    container.innerHTML = `<div class="nt-empty"><div class="nt-empty-icon">🎙️</div><div class="nt-empty-text">No meetings from the last 30 days. Sync runs at 8am AEST once monday.com credentials are set.</div></div>`;
     return;
   }
 
@@ -2659,6 +2945,422 @@ function importNtMeeting(id) {
 }
 
 // ─── END NOTETAKER ────────────────────────────────────────────────────────────
+
+// ─── GMAIL / OUTREACH ─────────────────────────────────────────────────────────
+let outreachFilter = 'all';
+let gmailStatus = { configured: false, connected: false, email: null, last_sync: null };
+let composeThreadId = '';
+
+function setOutreachFilter(f, el) {
+  outreachFilter = f;
+  document.querySelectorAll('#view-outreach .filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderOutreach();
+}
+
+function dirTag(o) {
+  if (o.source && o.source !== 'gmail' && o.source !== 'seed') return `<span class="tag dir-logged">${esc(o.direction === 'sent' ? o.source : o.direction)}</span>`;
+  if (o.direction === 'sent') return `<span class="tag dir-sent">sent</span>`;
+  return `<span class="tag dir-received">received</span>`;
+}
+
+function outreachCardHtml(o, { compact } = {}) {
+  const needs = threadNeedsReply(o.threadId) && o.direction === 'received';
+  const accountLabel = o.accountName || getAccountName(o.accountId);
+  return `
+    <div class="outreach-card ${needs ? 'needs-reply' : ''}" onclick="openOutreachDetail('${o.id}')">
+      <div class="outreach-top">
+        <div class="outreach-subject">${esc(o.subject)}</div>
+        <div class="outreach-date">${fmtDateTime(o.date)}</div>
+      </div>
+      <div class="outreach-meta">
+        ${dirTag(o)}
+        ${needs ? '<span class="tag tag-amber">needs reply</span>' : ''}
+        <span style="font-size:12px;color:var(--text3);font-family:var(--mono);">${esc(accountLabel || o.from || 'unmatched')}</span>
+        ${o.unmatched ? '<span class="tag tag-coral">unmatched</span>' : ''}
+      </div>
+      ${compact ? '' : `<div class="outreach-preview">${esc(o.snippet || '')}</div>`}
+    </div>`;
+}
+
+function renderGmailBanner() {
+  const el = document.getElementById('gmail-banner');
+  if (!el) return;
+  if (!IS_NETLIFY) {
+    el.innerHTML = `
+      <div class="gmail-banner-left">
+        <div class="gmail-dot warn"></div>
+        <div>
+          <div class="gmail-email">Local preview</div>
+          <div class="gmail-meta">Connect Gmail after deploying to Netlify. Sample outreach is loaded so you can try the view.</div>
+        </div>
+      </div>`;
+    return;
+  }
+  if (!gmailStatus.configured) {
+    el.innerHTML = `
+      <div class="gmail-banner-left">
+        <div class="gmail-dot warn"></div>
+        <div>
+          <div class="gmail-email">Gmail is not configured yet</div>
+          <div class="gmail-meta">Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Netlify, then connect your inbox.</div>
+        </div>
+      </div>`;
+    return;
+  }
+  if (!gmailStatus.connected) {
+    el.innerHTML = `
+      <div class="gmail-banner-left">
+        <div class="gmail-dot"></div>
+        <div>
+          <div class="gmail-email">Connect Gmail</div>
+          <div class="gmail-meta">Territory will match inbox and sent mail to your accounts by contact email and domain.</div>
+        </div>
+      </div>
+      <div class="gmail-actions">
+        <button class="btn btn-sm btn-primary" onclick="connectGmail()">Connect Gmail</button>
+      </div>`;
+    return;
+  }
+  const synced = gmailStatus.last_sync ? new Date(gmailStatus.last_sync).toLocaleString('en-AU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : 'not yet';
+  el.innerHTML = `
+    <div class="gmail-banner-left">
+      <div class="gmail-dot on"></div>
+      <div>
+        <div class="gmail-email">${esc(gmailStatus.email || 'Gmail connected')}</div>
+        <div class="gmail-meta">Last sync ${esc(synced)}</div>
+      </div>
+    </div>
+    <div class="gmail-actions">
+      <button class="btn btn-sm" onclick="syncGmail(true)">↻ Sync now</button>
+      <button class="btn btn-sm btn-ghost" onclick="disconnectGmail()">Disconnect</button>
+    </div>`;
+}
+
+function renderOutreach() {
+  renderGmailBanner();
+  const items = load('outreach').slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  const replies = needsReplyItems();
+  const unmatched = items.filter(o => o.unmatched || !o.accountId);
+  const sent7 = items.filter(o => o.direction === 'sent' && daysAgo(o.date) !== null && daysAgo(o.date) <= 7).length;
+  const recv7 = items.filter(o => o.direction === 'received' && daysAgo(o.date) !== null && daysAgo(o.date) <= 7).length;
+  const stale = staleAccounts();
+
+  document.getElementById('outreach-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Sent (7d)</div><div class="stat-val">${sent7}</div></div>
+    <div class="stat-card"><div class="stat-label">Received (7d)</div><div class="stat-val">${recv7}</div></div>
+    <div class="stat-card"><div class="stat-label">Needs reply</div><div class="stat-val" style="color:${replies.length ? 'var(--amber)' : 'inherit'}">${replies.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Stale accounts</div><div class="stat-val">${stale.length}</div></div>
+  `;
+
+  const q = document.getElementById('outreach-search')?.value?.toLowerCase() || '';
+  const list = document.getElementById('outreach-list');
+
+  if (outreachFilter === 'stale') {
+    document.getElementById('outreach-subtitle').textContent = `${stale.length} account${stale.length!==1?'s':''} with no touch in 14+ days`;
+    list.innerHTML = stale.length === 0
+      ? `<div class="empty-state"><div class="empty-state-icon">✉️</div><div class="empty-state-text">No stale accounts. Nice coverage.</div></div>`
+      : stale.map(a => {
+          const last = lastOutreachFor(a.id);
+          const age = last ? daysAgo(last.date) : null;
+          return `<div class="stale-card">
+            <div>
+              <div style="font-weight:500;">${esc(a.name)}</div>
+              <div style="font-size:12px;color:var(--text3);font-family:var(--mono);margin-top:3px;">${age === null ? 'No email logged' : 'Last email ' + age + 'd ago'} · ${esc(a.stage)}</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm" onclick="openAccountDetail('${a.id}')">Account</button>
+              <button class="btn btn-sm btn-primary" onclick="openComposeForAccount('${a.id}')">Email</button>
+            </div>
+          </div>`;
+        }).join('');
+    return;
+  }
+
+  let filtered = items.filter(o => {
+    const hay = `${o.subject||''} ${o.snippet||''} ${o.from||''} ${o.accountName||''} ${getAccountName(o.accountId)}`.toLowerCase();
+    if (q && !hay.includes(q)) return false;
+    if (outreachFilter === 'needs-reply') return threadNeedsReply(o.threadId) && o.direction === 'received';
+    if (outreachFilter === 'sent') return o.direction === 'sent';
+    if (outreachFilter === 'received') return o.direction === 'received';
+    if (outreachFilter === 'unmatched') return o.unmatched || !o.accountId;
+    return true;
+  });
+
+  if (outreachFilter === 'needs-reply') {
+    const seen = new Set();
+    filtered = filtered.filter(o => { if (seen.has(o.threadId)) return false; seen.add(o.threadId); return true; });
+  }
+
+  document.getElementById('outreach-subtitle').textContent = `${filtered.length} thread${filtered.length!==1?'s':''}`;
+  list.innerHTML = filtered.length === 0
+    ? `<div class="empty-state"><div class="empty-state-icon">✉️</div><div class="empty-state-text">No outreach to show. Connect Gmail or log an activity.</div></div>`
+    : filtered.map(o => outreachCardHtml(o)).join('');
+}
+
+async function refreshGmailStatus() {
+  if (!IS_NETLIFY) return;
+  try {
+    const r = await fetch('/api/gmail-status');
+    gmailStatus = await r.json();
+  } catch { /* ignore */ }
+}
+
+function connectGmail() {
+  window.location.href = '/api/gmail-auth';
+}
+
+async function disconnectGmail() {
+  if (!confirm('Disconnect Gmail from Territory? Emails already synced stay in the dashboard.')) return;
+  try {
+    await fetch('/api/gmail-disconnect', { method: 'POST' });
+    gmailStatus = { ...gmailStatus, connected: false, email: null };
+    toast('Gmail disconnected');
+    renderOutreach();
+  } catch {
+    toast('Could not disconnect');
+  }
+}
+
+async function syncGmail(manual) {
+  if (!IS_NETLIFY) { toast('Deploy to Netlify to sync Gmail'); return; }
+  if (manual) toast('Syncing Gmail…');
+  try {
+    const r = await fetch('/api/gmail-sync', { method: 'POST' });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Sync failed');
+    if (Array.isArray(data.outreach)) {
+      mergeOutreach(data.outreach, { replaceSeed: true });
+    }
+    await refreshGmailStatus();
+    renderOutreach();
+    renderToday();
+    toast(`Synced ${data.synced_count || 0} new messages · ${data.matched_count || 0} matched`);
+  } catch (e) {
+    toast(e.message || 'Gmail sync failed');
+  }
+}
+
+function mergeOutreach(incoming, { replaceSeed } = {}) {
+  const local = load('outreach');
+  const base = replaceSeed ? local.filter(o => o.source !== 'seed') : local;
+  const map = new Map(base.map(o => [o.id, o]));
+  incoming.forEach(o => map.set(o.id, o));
+  // Keep only last 30 days of activity in the dashboard
+  const cutoff = Date.now() - 30 * 86400000;
+  const merged = [...map.values()]
+    .filter(o => {
+      const ts = new Date(o.date).getTime();
+      return Number.isNaN(ts) || ts >= cutoff;
+    })
+    .sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  save('outreach', merged);
+}
+
+async function loadOutreachFromCloud() {
+  if (!IS_NETLIFY) return;
+  try {
+    const r = await fetch('/api/data?key=tw_outreach');
+    const cloud = await r.json();
+    if (Array.isArray(cloud) && cloud.length) mergeOutreach(cloud);
+  } catch { /* ignore */ }
+}
+
+function handleGmailRedirect() {
+  const params = new URLSearchParams(location.search);
+  const gmail = params.get('gmail');
+  if (!gmail) return;
+  history.replaceState({}, '', location.pathname);
+  showView('outreach', navEl('outreach'));
+  if (gmail === 'connected') {
+    toast('Gmail connected');
+    syncGmail(true);
+  } else if (gmail === 'setup') {
+    toast('Add Google OAuth keys in Netlify first');
+  } else if (gmail === 'error') {
+    toast('Gmail authorization failed');
+  }
+}
+
+function openComposeEmail(accountId = '', toEmail = '', subject = '', threadId = '') {
+  populateAccountSelects();
+  composeThreadId = threadId || '';
+  document.getElementById('compose-title').textContent = threadId ? 'Reply' : 'New email';
+  if (accountId) document.getElementById('c-account').value = accountId;
+  onComposeAccountChange();
+  if (toEmail) {
+    const sel = document.getElementById('c-to');
+    if (![...sel.options].some(o => o.value === toEmail)) {
+      sel.insertAdjacentHTML('afterbegin', `<option value="${esc(toEmail)}">${esc(toEmail)}</option>`);
+    }
+    sel.value = toEmail;
+  }
+  document.getElementById('c-subject').value = subject || '';
+  document.getElementById('c-body').value = '';
+  const hint = document.getElementById('compose-hint');
+  if (!IS_NETLIFY || !gmailStatus.connected) {
+    hint.textContent = 'Gmail is not connected — Send will open a Gmail compose window instead.';
+    document.getElementById('compose-send-btn').textContent = 'Open in Gmail';
+  } else {
+    hint.textContent = `Sending as ${gmailStatus.email || 'your connected inbox'}.`;
+    document.getElementById('compose-send-btn').textContent = 'Send via Gmail';
+  }
+  openModal('compose-modal');
+}
+
+function onComposeAccountChange() {
+  const accountId = document.getElementById('c-account').value;
+  const account = load('accounts').find(a => a.id === accountId);
+  const contacts = account?.contacts || [];
+  const sel = document.getElementById('c-to');
+  sel.innerHTML = contacts.filter(c => c.email).map(c =>
+    `<option value="${esc(c.email)}">${esc(c.name || c.email)} — ${esc(c.email)}</option>`
+  ).join('') || '<option value="">No contact emails on this account</option>';
+}
+
+function openComposeForAccount(accountId) {
+  closeDetailPanel();
+  openComposeEmail(accountId);
+}
+
+function openReply(id) {
+  closeModal('email-detail-modal');
+  const o = load('outreach').find(x => x.id === id);
+  if (!o) return;
+  const to = o.direction === 'received' ? o.from : (o.to || [])[0];
+  const subject = o.subject?.startsWith('Re:') ? o.subject : 'Re: ' + (o.subject || '');
+  openComposeEmail(o.accountId || '', to || '', subject, o.threadId);
+}
+
+async function sendComposedEmail() {
+  const to = document.getElementById('c-to').value.trim();
+  const subject = document.getElementById('c-subject').value.trim();
+  const body = document.getElementById('c-body').value.trim();
+  const accountId = document.getElementById('c-account').value;
+  if (!to || !subject || !body) { toast('Add a recipient, subject, and message'); return; }
+
+  if (!IS_NETLIFY || !gmailStatus.connected) {
+    const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.open(url, '_blank');
+    closeModal('compose-modal');
+    return;
+  }
+
+  try {
+    const r = await fetch('/api/gmail-send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to, subject, body, accountId, threadId: composeThreadId || undefined })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Send failed');
+    if (data.outreach) mergeOutreach([data.outreach]);
+    closeModal('compose-modal');
+    renderOutreach();
+    renderToday();
+    toast('Email sent');
+  } catch (e) {
+    toast(e.message || 'Could not send');
+  }
+}
+
+function openLogOutreach(accountId = '') {
+  populateAccountSelects();
+  document.getElementById('l-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('l-subject').value = '';
+  document.getElementById('l-notes').value = '';
+  if (accountId) document.getElementById('l-account').value = accountId;
+  closeDetailPanel();
+  openModal('log-outreach-modal');
+}
+
+function saveLoggedOutreach() {
+  const subject = document.getElementById('l-subject').value.trim();
+  const accountId = document.getElementById('l-account').value;
+  if (!subject) { toast('Add a short summary'); return; }
+  const type = document.getElementById('l-type').value;
+  const date = document.getElementById('l-date').value || new Date().toISOString().split('T')[0];
+  const account = load('accounts').find(a => a.id === accountId);
+  const items = load('outreach');
+  items.unshift({
+    id: uid(),
+    threadId: 'logged-' + uid(),
+    accountId: accountId || null,
+    accountName: account?.name || null,
+    matchedBy: 'manual',
+    unmatched: !accountId,
+    direction: 'sent',
+    from: gmailStatus.email || 'you',
+    to: [],
+    cc: [],
+    subject,
+    snippet: document.getElementById('l-notes').value.trim(),
+    date: date + 'T12:00:00.000Z',
+    unread: false,
+    gmailUrl: '',
+    source: type.toLowerCase()
+  });
+  save('outreach', items);
+  closeModal('log-outreach-modal');
+  renderOutreach();
+  renderToday();
+  toast('Outreach logged');
+}
+
+async function openOutreachDetail(id) {
+  const o = load('outreach').find(x => x.id === id);
+  if (!o) return;
+  const accounts = load('accounts');
+  const accountOpts = '<option value="">— unmatched —</option>' + accounts.map(a =>
+    `<option value="${a.id}" ${a.id === o.accountId ? 'selected' : ''}>${esc(a.name)}</option>`
+  ).join('');
+  const content = document.getElementById('email-detail-content');
+  content.innerHTML = `
+    <div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;">${dirTag(o)}${threadNeedsReply(o.threadId) ? '<span class="tag tag-amber">needs reply</span>' : ''}${o.unmatched ? '<span class="tag tag-coral">unmatched</span>' : ''}</div>
+    <div style="font-size:22px;font-weight:500;margin:10px 0 4px;letter-spacing:-.01em;">${esc(o.subject)}</div>
+    <div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:16px;">
+      ${esc(o.from)} → ${(o.to||[]).map(esc).join(', ') || '—'} · ${fmtDateTime(o.date)}
+    </div>
+    <div class="email-body" id="email-body-text">${esc(o.snippet || 'No preview')}</div>
+    <div class="field" style="margin-top:16px;">
+      <label class="field-label">Link to account</label>
+      <select class="field-select" id="email-acct-sel">${accountOpts}</select>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-primary" onclick="openReply('${o.id}')">Reply</button>
+      ${o.gmailUrl ? `<a class="btn btn-sm" href="${esc(o.gmailUrl)}" target="_blank" rel="noopener">Open in Gmail ↗</a>` : ''}
+      <button class="btn btn-sm" onclick="linkOutreachAccount('${o.id}')">Save account link</button>
+    </div>
+  `;
+  openModal('email-detail-modal');
+  if (o.source === 'gmail' && IS_NETLIFY && gmailStatus.connected) {
+    try {
+      const r = await fetch('/api/gmail-message?id=' + encodeURIComponent(o.id));
+      const data = await r.json();
+      const bodyEl = document.getElementById('email-body-text');
+      if (bodyEl && data.body) bodyEl.textContent = data.body;
+    } catch { /* keep snippet */ }
+  }
+}
+
+function linkOutreachAccount(id) {
+  const accountId = document.getElementById('email-acct-sel')?.value || '';
+  const items = load('outreach');
+  const o = items.find(x => x.id === id);
+  if (!o) return;
+  const account = load('accounts').find(a => a.id === accountId);
+  o.accountId = accountId || null;
+  o.accountName = account?.name || null;
+  o.matchedBy = accountId ? 'manual' : null;
+  o.unmatched = !accountId;
+  save('outreach', items);
+  closeModal('email-detail-modal');
+  renderOutreach();
+  toast(account ? `Linked to ${account.name}` : 'Unlinked');
+}
+
+// ─── END GMAIL / OUTREACH ─────────────────────────────────────────────────────
+
 
 
 // ─── COMPLETED TASKS TOGGLE ──────────────────────────────────────────────────
@@ -2823,7 +3525,8 @@ function exportData() {
     meetings: load('meetings'),
     tasks: load('tasks'),
     opportunities: load('opps'),
-    enablement: load('enablement')
+    enablement: load('enablement'),
+    outreach: load('outreach')
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -2891,24 +3594,18 @@ async function loadPendingNtMeetings() {
 // ─── INIT ────────────────────────────────────────────────────────────────────
 // Hydrate from cloud if needed, then seed + render
 async function init() {
-  await hydrateFromCloud();
+  const wiped = migrateSeedIfNeeded();
+  if (!wiped) await hydrateFromCloud();
   seedData();
-// Pre-mark all seeded Notetaker meetings as already imported
-const _preImported = [
-  '39de5da3-7669-4630-80db-5196d5017b54', // Chad & Ollie sync - Betmakers
-  '66cfeae2-290a-4800-9bfa-4d1055a407b1', // Aust Ballet renewal
-  '133d7ff9-6209-4420-82a8-47403f521905', // Crewe Sharp CRM check-in
-  '2df8c4db-aaa5-4b22-8377-16c1bd8b3d26', // Luxe Care commercials
-  'a1681c19-a657-4d37-ba3a-b372fd86b3d5', // DMSI demo
-  '2998a2b4-0908-4fa2-b0bf-57c535332d04', // Ambition Health demo
-  'c43ae504-3a38-4b97-a110-19097a71f305', // Basketball Victoria
-  '8f5051b9-19c1-4751-b40e-0f605b338345', // Montu sync
-];
-const _existing = JSON.parse(localStorage.getItem('nt_imported_ids') || '[]');
-const _merged = [...new Set([..._existing, ..._preImported])];
-localStorage.setItem('nt_imported_ids', JSON.stringify(_merged));
+  await refreshGmailStatus();
+  await loadOutreachFromCloud();
+  // After Gmail connects, prefer live sync over seed outreach for the last 30 days.
+  if (gmailStatus.connected) {
+    await syncGmail(false);
+  }
   renderToday();
   loadPendingNtMeetings();
+  handleGmailRedirect();
 }
 init();
 
