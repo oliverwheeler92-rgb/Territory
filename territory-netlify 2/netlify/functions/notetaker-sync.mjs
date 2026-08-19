@@ -179,10 +179,16 @@ export default async function handler() {
 
   // Add new ones to front, deduplicate by id
   const existingIds = new Set(existing.map(m => m.id));
+  const cutoff = Date.now() - 30 * 86400000;
   const merged = [
     ...processed.filter(m => !existingIds.has(m.id)),
     ...existing
-  ].slice(0, 50); // keep last 50
+  ]
+    .filter(m => {
+      const ts = new Date(m.date).getTime();
+      return Number.isNaN(ts) || ts >= cutoff;
+    })
+    .slice(0, 50);
 
   await store.set("pending_meetings", JSON.stringify(merged));
   await store.set("sync_log", JSON.stringify({

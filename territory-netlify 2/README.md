@@ -83,17 +83,21 @@ Open the app → **Outreach → Connect Gmail**. After Google consent, Territory
 
 **Data:** Accounts, meetings, tasks, and outreach save to the browser's
 localStorage and sync to Netlify Blob Storage in the background.
+The bundled snapshot is **last ~30 days only** (as of 19 Aug 2026). Opening
+the app after this update clears older March history from local storage.
 
-**Gmail outreach:**
-- Matches external mail to accounts (skips monday.com-internal threads and generic gmail.com domains unless the exact contact email is on the account)
+**Gmail outreach (last 30 days):**
+- Connect Gmail once → Territory syncs the last month of inbox/sent mail
+- Matches external mail to accounts (skips monday.com-internal threads)
+- Mail older than 30 days is dropped from the dashboard
+- Seed/demo outreach is replaced by your real mail after the first successful sync
 - **Needs reply** = latest message in the thread is inbound
-- **Stale accounts** = no email or meeting in 14+ days
-- **Compose** sends through the Gmail API when connected, or opens a Gmail compose window locally
+- **Compose** sends through Gmail when connected, or opens a Gmail compose window locally
 - Unmatched threads can be linked to an account by hand
-- Calls / LinkedIn / in-person touches can be logged without Gmail
 
 **Notetaker sync:** Every morning at 8am AEST, Netlify fetches monday.com
-Notetaker meetings, processes them with Claude, and stores them ready to import.
+Notetaker meetings from the last 30 days, processes them with Claude, and stores
+them ready to import.
 
 ---
 

@@ -79,7 +79,12 @@ async function runSync() {
     if (outreach.accountId) matched += 1;
   }
 
+  const cutoff = Date.now() - 30 * 86400000;
   const merged = [...byId.values()]
+    .filter(item => {
+      const ts = new Date(item.date).getTime();
+      return Number.isNaN(ts) || ts >= cutoff;
+    })
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))
     .slice(0, 400);
 
