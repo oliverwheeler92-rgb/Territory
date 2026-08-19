@@ -1759,7 +1759,7 @@ body {
 
 // ─── STORAGE ───────────────────────────────────────────────────────────────
 const KEYS = { accounts:'tw_accounts', meetings:'tw_meetings', tasks:'tw_tasks', opps:'tw_opps', enablement:'tw_enablement', todayNotes:'tw_today_notes', outreach:'tw_outreach' };
-const IS_NETLIFY = window.location.protocol !== 'file:';
+const IS_NETLIFY = location.protocol !== 'file:' && !['localhost', '127.0.0.1'].includes(location.hostname);
 
 // Primary store: localStorage (instant)
 // Cloud sync: Netlify Blobs (background, on every save)
