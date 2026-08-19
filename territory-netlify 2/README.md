@@ -1,17 +1,28 @@
 # Territory App — Netlify Deployment
 
-## What's in this folder
+A sales dashboard for accounts, meetings, pipeline, and Gmail outreach.
 
 ```
-territory-netlify/
+territory-netlify 2/
 ├── index.html                        ← The app
-├── netlify.toml                      ← Netlify config + 8am sync schedule
+├── netlify.toml                      ← Netlify config + schedules
 ├── package.json                      ← Dependencies
-└── netlify/functions/
-    ├── notetaker-sync.mjs            ← Runs every morning at 8am AEST
-    ├── data.mjs                      ← Read/write API for the app
-    └── ai-summary.mjs                ← Account AI summaries
+├── .env.example                      ← Env var names (no secrets)
+└── netlify/
+    ├── lib/                          ← Shared Gmail helpers
+    └── functions/
+        ├── notetaker-sync.mjs        ← 8am AEST monday.com Notetaker
+        ├── data.mjs                  ← Read/write API
+        ├── ai-summary.mjs            ← Account AI summaries
+        ├── gmail-auth.mjs            ← Google OAuth connect
+        ├── gmail-status.mjs          ← Connection status
+        ├── gmail-sync.mjs            ← Inbox sync (manual + every 4h)
+        ├── gmail-send.mjs            ← Send mail through Gmail
+        ├── gmail-message.mjs         ← Read a full message
+        └── gmail-disconnect.mjs      ← Revoke tokens
 ```
+
+If you deploy from GitHub, set the Netlify **base directory** to `territory-netlify 2`.
 
 ---
 
@@ -22,56 +33,79 @@ Go to netlify.com and sign up (free). GitHub login is easiest.
 
 ### Step 2 — Deploy the folder
 1. In Netlify dashboard, click **Add new site → Deploy manually**
-2. Drag and drop the entire `territory-netlify` folder onto the upload area
+2. Drag and drop the entire `territory-netlify 2` folder onto the upload area
 3. Netlify gives you a URL like `https://random-name-123.netlify.app`
 4. Optional: rename it under Site settings → Site name (e.g. `oliver-territory`)
 
 ### Step 3 — Add environment variables
 In Netlify: **Site configuration → Environment variables → Add variable**
 
-Add these two:
-
 | Key | Value |
 |-----|-------|
 | `MONDAY_API_TOKEN` | Your monday.com personal API token |
 | `ANTHROPIC_API_KEY` | Your Anthropic API key |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID (Gmail) |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+| `GOOGLE_REDIRECT_URI` | `https://YOUR-SITE.netlify.app/api/gmail-auth` |
 
-**Getting your monday.com API token:**
-Click your avatar (bottom left in monday.com) → Administration → API → copy Personal API Token
+**monday.com API token:** avatar (bottom left) → Administration → API → Personal API Token
 
-**Getting your Anthropic API key:**
-Go to console.anthropic.com → API Keys → Create new key
+**Anthropic API key:** [console.anthropic.com](https://console.anthropic.com) → API Keys
 
-### Step 4 — Redeploy with the env vars
+### Step 4 — Connect Gmail (Google Cloud)
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and create a project (or pick an existing one).
+2. Enable the **Gmail API**.
+3. APIs & Services → **OAuth consent screen**
+   - User type: **External** (or Internal if this is a monday.com Workspace app you admin)
+   - App name: Territory
+   - Add yourself (`oliverwh@monday.com`) as a test user if the app is in Testing
+4. Scopes to add:
+   - `https://www.googleapis.com/auth/gmail.readonly`
+   - `https://www.googleapis.com/auth/gmail.send`
+   - `https://www.googleapis.com/auth/userinfo.email`
+5. **Create credentials → OAuth client ID → Web application**
+   - Authorized JavaScript origins: `https://YOUR-SITE.netlify.app`
+   - Authorized redirect URIs: `https://YOUR-SITE.netlify.app/api/gmail-auth`
+6. Copy the client ID and secret into the Netlify env vars above.
+
+Workspace (monday.com) inboxes sometimes need an admin to allow the app. If Google blocks the consent screen, ask IT to allow the OAuth client or keep the app in Testing with your user added.
+
+### Step 5 — Redeploy with the env vars
 After adding the environment variables, go to **Deploys → Trigger deploy → Deploy site**.
-This picks up the new env vars.
 
-### Step 5 — Done
-Open your Netlify URL and bookmark it. That's your permanent app URL.
+### Step 6 — Connect your inbox
+Open the app → **Outreach → Connect Gmail**. After Google consent, Territory syncs the last 30 days of mail, matches it to accounts by contact email / company domain, and then refreshes every 4 hours.
 
 ---
 
 ## How it works from here
 
-**Data:** Everything you add (accounts, meetings, tasks) saves instantly to your browser's
-localStorage AND syncs to Netlify Blob Storage in the background. If you open the app on
-a new browser or device, it pulls your data from the cloud automatically.
+**Data:** Accounts, meetings, tasks, and outreach save to the browser's
+localStorage and sync to Netlify Blob Storage in the background.
 
-**Notetaker sync:** Every morning at 8am AEST, Netlify runs the sync function automatically.
-It fetches your latest monday.com Notetaker meetings, processes them with Claude, and stores
-them ready to import. When you open the app, new meetings appear in the Notetaker Sync view.
+**Gmail outreach:**
+- Matches external mail to accounts (skips monday.com-internal threads and generic gmail.com domains unless the exact contact email is on the account)
+- **Needs reply** = latest message in the thread is inbound
+- **Stale accounts** = no email or meeting in 14+ days
+- **Compose** sends through the Gmail API when connected, or opens a Gmail compose window locally
+- Unmatched threads can be linked to an account by hand
+- Calls / LinkedIn / in-person touches can be logged without Gmail
 
-**Updates:** When you want a new version of the app, drag and drop the updated folder onto
-Netlify again. Your data is in Blob Storage — it's completely separate from the app code.
-Nothing is lost.
+**Notetaker sync:** Every morning at 8am AEST, Netlify fetches monday.com
+Notetaker meetings, processes them with Claude, and stores them ready to import.
 
 ---
 
 ## Updating the app
 
-Drag the new folder to Netlify → it redeploys in ~30 seconds. Data untouched.
+Drag the new folder to Netlify (or push to GitHub). Data in Blob Storage is untouched.
 
 ## Running locally
 
-Open `index.html` directly in Chrome. Falls back to localStorage automatically.
-No Netlify account needed for local testing.
+Open `index.html` directly in Chrome. Falls back to localStorage and sample outreach.
+Gmail connect / send / sync need a Netlify deploy plus the Google env vars.
+
+```bash
+npm test
+```

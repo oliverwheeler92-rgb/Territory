@@ -2,6 +2,9 @@
   "name": "territory",
   "version": "1.0.0",
   "type": "module",
+  "scripts": {
+    "test": "node --test netlify/lib/gmail-match.test.mjs"
+  },
   "dependencies": {
     "@netlify/blobs": "^8.1.0"
   }
